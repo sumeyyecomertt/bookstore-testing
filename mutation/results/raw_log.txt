@@ -1,0 +1,1865 @@
+### BASELINE starter: survived
+..                                                                       [100%]
+2 passed in 0.01s
+
+
+### BASELINE expanded: survived
+.....................................................................    [100%]
+69 passed in 0.09s
+
+
+### M01 bookstore/pricing.py:2 'subtotal < 0' -> 'subtotal <= 0' | starter: survived
+..                                                                       [100%]
+2 passed in 0.01s
+
+
+### M01 bookstore/pricing.py:2 'subtotal < 0' -> 'subtotal <= 0' | expanded: killed
+................................F........F.....................F.....    [100%]
+================================== FAILURES ===================================
+_______________________ test_r1_zero_subtotal_is_valid ________________________
+
+    def test_r1_zero_subtotal_is_valid():
+        # BV-0: smallest valid subtotal
+>       assert discount_rate(0, True, False) == 10
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_pricing.py:31: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+subtotal = 0, premium = True, coupon = False
+
+    def discount_rate(subtotal, premium, coupon):
+        if subtotal <= 0:
+>           raise ValueError('negative subtotal')
+E           ValueError: negative subtotal
+
+bookstore\pricing.py:3: ValueError
+_____________ test_r2_premium_discount_threshold_boundaries[BV-0] _____________
+
+subtotal = 0, expected = 10
+
+    @pytest.mark.parametrize("subtotal, expected", [
+        pytest.param(0, 10, id="BV-0"),
+        pytest.param(9999, 10, id="BV-9999"),
+        pytest.param(10000, 15, id="BV-10000"),
+        pytest.param(10001, 15, id="BV-10001"),
+        pytest.param(50000, 15, id="EP-large"),
+    ])
+    def test_r2_premium_discount_threshold_boundaries(subtotal, expected):
+>       assert discount_rate(subtotal, True, False) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_pricing.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+subtotal = 0, premium = True, coupon = False
+
+    def discount_rate(subtotal, premium, coupon):
+        if subtotal <= 0:
+>           raise ValueError('negative subtotal')
+E           ValueError: negative subtotal
+
+bookstore\pricing.py:3: ValueError
+_________________ test_r4_order_total[zero-subtotal-premium] __________________
+
+subtotal = 0, premium = True, coupon = True, express = True, expected = 500
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, express, expected", [
+        # 10000 - 1500 + 500
+        pytest.param(10000, True, False, False, 9000, id="premium-15pct-at-10000"),
+        # 9999 * 10% = 999.9 -> 999 ; 9999 - 999 + 500
+        pytest.param(9999, True, False, False, 9500, id="floor-premium-10pct"),
+        # 101 * 5% = 5.05 -> 5 ; 101 - 5 + 1000
+        pytest.param(101, False, True, False, 1096, id="floor-coupon-5pct"),
+        # 14999 * 5% = 749.95 -> 749 ; 14999 - 749 + 1500
+        pytest.param(14999, False, True, True, 15750, id="coupon-express-below-free"),
+        pytest.param(14999, False, False, False, 15999, id="no-discount-standard"),
+        pytest.param(0, True, True, True, 500, id="zero-subtotal-premium"),
+    ])
+    def test_r4_order_total(subtotal, premium, coupon, express, expected):
+>       assert order_total(subtotal, premium, coupon, express) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_pricing.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+bookstore\pricing.py:26: in order_total
+    discount = subtotal * discount_rate(subtotal, premium, coupon) // 100
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+subtotal = 0, premium = True, coupon = True
+
+    def discount_rate(subtotal, premium, coupon):
+        if subtotal <= 0:
+>           raise ValueError('negative subtotal')
+E           ValueError: negative subtotal
+
+bookstore\pricing.py:3: ValueError
+=========================== short test summary info ===========================
+FAILED tests/test_pricing.py::test_r1_zero_subtotal_is_valid - ValueError: ne...
+FAILED tests/test_pricing.py::test_r2_premium_discount_threshold_boundaries[BV-0]
+FAILED tests/test_pricing.py::test_r4_order_total[zero-subtotal-premium] - Va...
+3 failed, 66 passed in 0.15s
+
+
+### M02 bookstore/pricing.py:4 'subtotal >= 10000' -> 'subtotal > 10000' | starter: survived
+..                                                                       [100%]
+2 passed in 0.01s
+
+
+### M02 bookstore/pricing.py:4 'subtotal >= 10000' -> 'subtotal > 10000' | expanded: killed
+.............F...................FF........F..............F..........    [100%]
+================================== FAILURES ===================================
+___________ test_r6_successful_order_updates_stock_total_and_status ___________
+
+shop = <bookstore.orders.Bookstore object at 0x0000027E5D14AF30>
+
+    def test_r6_successful_order_updates_stock_total_and_status(shop):
+        # subtotal 2 * 5000 = 10000, premium -> 15% discount, 500 shipping
+        total = shop.place('O1', 'A', 2, 5000, premium=True)
+>       assert total == 9000
+E       assert 9500 == 9000
+
+tests\test_orders.py:86: AssertionError
+________________ test_r2_discount_decision_table[DT-D1 T,T,T] _________________
+
+subtotal = 10000, premium = True, coupon = True, expected = 15
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, expected", [
+        pytest.param(10000, True, True, 15, id="DT-D1 T,T,T"),
+        pytest.param(10000, True, False, 15, id="DT-D2 T,T,F"),
+        pytest.param(10000, False, True, 5, id="DT-D3 T,F,T"),
+        pytest.param(10000, False, False, 0, id="DT-D4 T,F,F"),
+        pytest.param(9999, True, True, 10, id="DT-D5 F,T,T"),
+        pytest.param(9999, True, False, 10, id="DT-D6 F,T,F"),
+        pytest.param(9999, False, True, 5, id="DT-D7 F,F,T"),
+        pytest.param(9999, False, False, 0, id="DT-D8 F,F,F"),
+    ])
+    def test_r2_discount_decision_table(subtotal, premium, coupon, expected):
+>       assert discount_rate(subtotal, premium, coupon) == expected
+E       assert 10 == 15
+E        +  where 10 = discount_rate(10000, True, True)
+
+tests\test_pricing.py:51: AssertionError
+________________ test_r2_discount_decision_table[DT-D2 T,T,F] _________________
+
+subtotal = 10000, premium = True, coupon = False, expected = 15
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, expected", [
+        pytest.param(10000, True, True, 15, id="DT-D1 T,T,T"),
+        pytest.param(10000, True, False, 15, id="DT-D2 T,T,F"),
+        pytest.param(10000, False, True, 5, id="DT-D3 T,F,T"),
+        pytest.param(10000, False, False, 0, id="DT-D4 T,F,F"),
+        pytest.param(9999, True, True, 10, id="DT-D5 F,T,T"),
+        pytest.param(9999, True, False, 10, id="DT-D6 F,T,F"),
+        pytest.param(9999, False, True, 5, id="DT-D7 F,F,T"),
+        pytest.param(9999, False, False, 0, id="DT-D8 F,F,F"),
+    ])
+    def test_r2_discount_decision_table(subtotal, premium, coupon, expected):
+>       assert discount_rate(subtotal, premium, coupon) == expected
+E       assert 10 == 15
+E        +  where 10 = discount_rate(10000, True, False)
+
+tests\test_pricing.py:51: AssertionError
+___________ test_r2_premium_discount_threshold_boundaries[BV-10000] ___________
+
+subtotal = 10000, expected = 15
+
+    @pytest.mark.parametrize("subtotal, expected", [
+        pytest.param(0, 10, id="BV-0"),
+        pytest.param(9999, 10, id="BV-9999"),
+        pytest.param(10000, 15, id="BV-10000"),
+        pytest.param(10001, 15, id="BV-10001"),
+        pytest.param(50000, 15, id="EP-large"),
+    ])
+    def test_r2_premium_discount_threshold_boundaries(subtotal, expected):
+>       assert discount_rate(subtotal, True, False) == expected
+E       assert 10 == 15
+E        +  where 10 = discount_rate(10000, True, False)
+
+tests\test_pricing.py:62: AssertionError
+_________________ test_r4_order_total[premium-15pct-at-10000] _________________
+
+subtotal = 10000, premium = True, coupon = False, express = False
+expected = 9000
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, express, expected", [
+        # 10000 - 1500 + 500
+        pytest.param(10000, True, False, False, 9000, id="premium-15pct-at-10000"),
+        # 9999 * 10% = 999.9 -> 999 ; 9999 - 999 + 500
+        pytest.param(9999, True, False, False, 9500, id="floor-premium-10pct"),
+        # 101 * 5% = 5.05 -> 5 ; 101 - 5 + 1000
+        pytest.param(101, False, True, False, 1096, id="floor-coupon-5pct"),
+        # 14999 * 5% = 749.95 -> 749 ; 14999 - 749 + 1500
+        pytest.param(14999, False, True, True, 15750, id="coupon-express-below-free"),
+        pytest.param(14999, False, False, False, 15999, id="no-discount-standard"),
+        pytest.param(0, True, True, True, 500, id="zero-subtotal-premium"),
+    ])
+    def test_r4_order_total(subtotal, premium, coupon, express, expected):
+>       assert order_total(subtotal, premium, coupon, express) == expected
+E       assert 9500 == 9000
+E        +  where 9500 = order_total(10000, True, False, False)
+
+tests\test_pricing.py:105: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_orders.py::test_r6_successful_order_updates_stock_total_and_status
+FAILED tests/test_pricing.py::test_r2_discount_decision_table[DT-D1 T,T,T] - ...
+FAILED tests/test_pricing.py::test_r2_discount_decision_table[DT-D2 T,T,F] - ...
+FAILED tests/test_pricing.py::test_r2_premium_discount_threshold_boundaries[BV-10000]
+FAILED tests/test_pricing.py::test_r4_order_total[premium-15pct-at-10000] - a...
+5 failed, 64 passed in 0.15s
+
+
+### M03 bookstore/pricing.py:4 'premium and subtotal' -> 'premium or subtotal' | starter: survived
+..                                                                       [100%]
+2 passed in 0.01s
+
+
+### M03 bookstore/pricing.py:4 'premium and subtotal' -> 'premium or subtotal' | expanded: killed
+................................F..FFFF..FF................F.FF..F...    [100%]
+================================== FAILURES ===================================
+_______________________ test_r1_zero_subtotal_is_valid ________________________
+
+    def test_r1_zero_subtotal_is_valid():
+        # BV-0: smallest valid subtotal
+>       assert discount_rate(0, True, False) == 10
+E       assert 15 == 10
+E        +  where 15 = discount_rate(0, True, False)
+
+tests\test_pricing.py:31: AssertionError
+________________ test_r2_discount_decision_table[DT-D3 T,F,T] _________________
+
+subtotal = 10000, premium = False, coupon = True, expected = 5
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, expected", [
+        pytest.param(10000, True, True, 15, id="DT-D1 T,T,T"),
+        pytest.param(10000, True, False, 15, id="DT-D2 T,T,F"),
+        pytest.param(10000, False, True, 5, id="DT-D3 T,F,T"),
+        pytest.param(10000, False, False, 0, id="DT-D4 T,F,F"),
+        pytest.param(9999, True, True, 10, id="DT-D5 F,T,T"),
+        pytest.param(9999, True, False, 10, id="DT-D6 F,T,F"),
+        pytest.param(9999, False, True, 5, id="DT-D7 F,F,T"),
+        pytest.param(9999, False, False, 0, id="DT-D8 F,F,F"),
+    ])
+    def test_r2_discount_decision_table(subtotal, premium, coupon, expected):
+>       assert discount_rate(subtotal, premium, coupon) == expected
+E       assert 15 == 5
+E        +  where 15 = discount_rate(10000, False, True)
+
+tests\test_pricing.py:51: AssertionError
+________________ test_r2_discount_decision_table[DT-D4 T,F,F] _________________
+
+subtotal = 10000, premium = False, coupon = False, expected = 0
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, expected", [
+        pytest.param(10000, True, True, 15, id="DT-D1 T,T,T"),
+        pytest.param(10000, True, False, 15, id="DT-D2 T,T,F"),
+        pytest.param(10000, False, True, 5, id="DT-D3 T,F,T"),
+        pytest.param(10000, False, False, 0, id="DT-D4 T,F,F"),
+        pytest.param(9999, True, True, 10, id="DT-D5 F,T,T"),
+        pytest.param(9999, True, False, 10, id="DT-D6 F,T,F"),
+        pytest.param(9999, False, True, 5, id="DT-D7 F,F,T"),
+        pytest.param(9999, False, False, 0, id="DT-D8 F,F,F"),
+    ])
+    def test_r2_discount_decision_table(subtotal, premium, coupon, expected):
+>       assert discount_rate(subtotal, premium, coupon) == expected
+E       assert 15 == 0
+E        +  where 15 = discount_rate(10000, False, False)
+
+tests\test_pricing.py:51: AssertionError
+________________ test_r2_discount_decision_table[DT-D5 F,T,T] _________________
+
+subtotal = 9999, premium = True, coupon = True, expected = 10
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, expected", [
+        pytest.param(10000, True, True, 15, id="DT-D1 T,T,T"),
+        pytest.param(10000, True, False, 15, id="DT-D2 T,T,F"),
+        pytest.param(10000, False, True, 5, id="DT-D3 T,F,T"),
+        pytest.param(10000, False, False, 0, id="DT-D4 T,F,F"),
+        pytest.param(9999, True, True, 10, id="DT-D5 F,T,T"),
+        pytest.param(9999, True, False, 10, id="DT-D6 F,T,F"),
+        pytest.param(9999, False, True, 5, id="DT-D7 F,F,T"),
+        pytest.param(9999, False, False, 0, id="DT-D8 F,F,F"),
+    ])
+    def test_r2_discount_decision_table(subtotal, premium, coupon, expected):
+>       assert discount_rate(subtotal, premium, coupon) == expected
+E       assert 15 == 10
+E        +  where 15 = discount_rate(9999, True, True)
+
+tests\test_pricing.py:51: AssertionError
+________________ test_r2_discount_decision_table[DT-D6 F,T,F] _________________
+
+subtotal = 9999, premium = True, coupon = False, expected = 10
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, expected", [
+        pytest.param(10000, True, True, 15, id="DT-D1 T,T,T"),
+        pytest.param(10000, True, False, 15, id="DT-D2 T,T,F"),
+        pytest.param(10000, False, True, 5, id="DT-D3 T,F,T"),
+        pytest.param(10000, False, False, 0, id="DT-D4 T,F,F"),
+        pytest.param(9999, True, True, 10, id="DT-D5 F,T,T"),
+        pytest.param(9999, True, False, 10, id="DT-D6 F,T,F"),
+        pytest.param(9999, False, True, 5, id="DT-D7 F,F,T"),
+        pytest.param(9999, False, False, 0, id="DT-D8 F,F,F"),
+    ])
+    def test_r2_discount_decision_table(subtotal, premium, coupon, expected):
+>       assert discount_rate(subtotal, premium, coupon) == expected
+E       assert 15 == 10
+E        +  where 15 = discount_rate(9999, True, False)
+
+tests\test_pricing.py:51: AssertionError
+_____________ test_r2_premium_discount_threshold_boundaries[BV-0] _____________
+
+subtotal = 0, expected = 10
+
+    @pytest.mark.parametrize("subtotal, expected", [
+        pytest.param(0, 10, id="BV-0"),
+        pytest.param(9999, 10, id="BV-9999"),
+        pytest.param(10000, 15, id="BV-10000"),
+        pytest.param(10001, 15, id="BV-10001"),
+        pytest.param(50000, 15, id="EP-large"),
+    ])
+    def test_r2_premium_discount_threshold_boundaries(subtotal, expected):
+>       assert discount_rate(subtotal, True, False) == expected
+E       assert 15 == 10
+E        +  where 15 = discount_rate(0, True, False)
+
+tests\test_pricing.py:62: AssertionError
+___________ test_r2_premium_discount_threshold_boundaries[BV-9999] ____________
+
+subtotal = 9999, expected = 10
+
+    @pytest.mark.parametrize("subtotal, expected", [
+        pytest.param(0, 10, id="BV-0"),
+        pytest.param(9999, 10, id="BV-9999"),
+        pytest.param(10000, 15, id="BV-10000"),
+        pytest.param(10001, 15, id="BV-10001"),
+        pytest.param(50000, 15, id="EP-large"),
+    ])
+    def test_r2_premium_discount_threshold_boundaries(subtotal, expected):
+>       assert discount_rate(subtotal, True, False) == expected
+E       assert 15 == 10
+E        +  where 15 = discount_rate(9999, True, False)
+
+tests\test_pricing.py:62: AssertionError
+__________________ test_r4_order_total[floor-premium-10pct] ___________________
+
+subtotal = 9999, premium = True, coupon = False, express = False
+expected = 9500
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, express, expected", [
+        # 10000 - 1500 + 500
+        pytest.param(10000, True, False, False, 9000, id="premium-15pct-at-10000"),
+        # 9999 * 10% = 999.9 -> 999 ; 9999 - 999 + 500
+        pytest.param(9999, True, False, False, 9500, id="floor-premium-10pct"),
+        # 101 * 5% = 5.05 -> 5 ; 101 - 5 + 1000
+        pytest.param(101, False, True, False, 1096, id="floor-coupon-5pct"),
+        # 14999 * 5% = 749.95 -> 749 ; 14999 - 749 + 1500
+        pytest.param(14999, False, True, True, 15750, id="coupon-express-below-free"),
+        pytest.param(14999, False, False, False, 15999, id="no-discount-standard"),
+        pytest.param(0, True, True, True, 500, id="zero-subtotal-premium"),
+    ])
+    def test_r4_order_total(subtotal, premium, coupon, express, expected):
+>       assert order_total(subtotal, premium, coupon, express) == expected
+E       assert 9000 == 9500
+E        +  where 9000 = order_total(9999, True, False, False)
+
+tests\test_pricing.py:105: AssertionError
+_______________ test_r4_order_total[coupon-express-below-free] ________________
+
+subtotal = 14999, premium = False, coupon = True, express = True
+expected = 15750
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, express, expected", [
+        # 10000 - 1500 + 500
+        pytest.param(10000, True, False, False, 9000, id="premium-15pct-at-10000"),
+        # 9999 * 10% = 999.9 -> 999 ; 9999 - 999 + 500
+        pytest.param(9999, True, False, False, 9500, id="floor-premium-10pct"),
+        # 101 * 5% = 5.05 -> 5 ; 101 - 5 + 1000
+        pytest.param(101, False, True, False, 1096, id="floor-coupon-5pct"),
+        # 14999 * 5% = 749.95 -> 749 ; 14999 - 749 + 1500
+        pytest.param(14999, False, True, True, 15750, id="coupon-express-below-free"),
+        pytest.param(14999, False, False, False, 15999, id="no-discount-standard"),
+        pytest.param(0, True, True, True, 500, id="zero-subtotal-premium"),
+    ])
+    def test_r4_order_total(subtotal, premium, coupon, express, expected):
+>       assert order_total(subtotal, premium, coupon, express) == expected
+E       assert 14250 == 15750
+E        +  where 14250 = order_total(14999, False, True, True)
+
+tests\test_pricing.py:105: AssertionError
+__________________ test_r4_order_total[no-discount-standard] __________________
+
+subtotal = 14999, premium = False, coupon = False, express = False
+expected = 15999
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, express, expected", [
+        # 10000 - 1500 + 500
+        pytest.param(10000, True, False, False, 9000, id="premium-15pct-at-10000"),
+        # 9999 * 10% = 999.9 -> 999 ; 9999 - 999 + 500
+        pytest.param(9999, True, False, False, 9500, id="floor-premium-10pct"),
+        # 101 * 5% = 5.05 -> 5 ; 101 - 5 + 1000
+        pytest.param(101, False, True, False, 1096, id="floor-coupon-5pct"),
+        # 14999 * 5% = 749.95 -> 749 ; 14999 - 749 + 1500
+        pytest.param(14999, False, True, True, 15750, id="coupon-express-below-free"),
+        pytest.param(14999, False, False, False, 15999, id="no-discount-standard"),
+        pytest.param(0, True, True, True, 500, id="zero-subtotal-premium"),
+    ])
+    def test_r4_order_total(subtotal, premium, coupon, express, expected):
+>       assert order_total(subtotal, premium, coupon, express) == expected
+E       assert 13750 == 15999
+E        +  where 13750 = order_total(14999, False, False, False)
+
+tests\test_pricing.py:105: AssertionError
+_____________ test_r4_shipping_based_on_original_subtotal[coupon] _____________
+
+subtotal = 15000, premium = False, coupon = True, expected = 14250
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, expected", [
+        # 15000 - 2250 = 12750 (< 15000) but shipping stays free
+        pytest.param(15000, True, False, 12750, id="premium"),
+        # 15000 - 750 = 14250 (< 15000) but shipping stays free
+        pytest.param(15000, False, True, 14250, id="coupon"),
+    ])
+    def test_r4_shipping_based_on_original_subtotal(subtotal, premium, coupon, expected):
+>       assert order_total(subtotal, premium, coupon, True) == expected
+E       assert 12750 == 14250
+E        +  where 12750 = order_total(15000, False, True, True)
+
+tests\test_pricing.py:115: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_pricing.py::test_r1_zero_subtotal_is_valid - assert 15 == 10
+FAILED tests/test_pricing.py::test_r2_discount_decision_table[DT-D3 T,F,T] - ...
+FAILED tests/test_pricing.py::test_r2_discount_decision_table[DT-D4 T,F,F] - ...
+FAILED tests/test_pricing.py::test_r2_discount_decision_table[DT-D5 F,T,T] - ...
+FAILED tests/test_pricing.py::test_r2_discount_decision_table[DT-D6 F,T,F] - ...
+FAILED tests/test_pricing.py::test_r2_premium_discount_threshold_boundaries[BV-0]
+FAILED tests/test_pricing.py::test_r2_premium_discount_threshold_boundaries[BV-9999]
+FAILED tests/test_pricing.py::test_r4_order_total[floor-premium-10pct] - asse...
+FAILED tests/test_pricing.py::test_r4_order_total[coupon-express-below-free]
+FAILED tests/test_pricing.py::test_r4_order_total[no-discount-standard] - ass...
+FAILED tests/test_pricing.py::test_r4_shipping_based_on_original_subtotal[coupon]
+11 failed, 58 passed in 0.17s
+
+
+### M04 bookstore/pricing.py:5 'return 15' -> 'return 10' | starter: survived
+..                                                                       [100%]
+2 passed in 0.01s
+
+
+### M04 bookstore/pricing.py:5 'return 15' -> 'return 10' | expanded: killed
+.............F...................FF........FFF............F.....F.F..    [100%]
+================================== FAILURES ===================================
+___________ test_r6_successful_order_updates_stock_total_and_status ___________
+
+shop = <bookstore.orders.Bookstore object at 0x000002CA63404A70>
+
+    def test_r6_successful_order_updates_stock_total_and_status(shop):
+        # subtotal 2 * 5000 = 10000, premium -> 15% discount, 500 shipping
+        total = shop.place('O1', 'A', 2, 5000, premium=True)
+>       assert total == 9000
+E       assert 9500 == 9000
+
+tests\test_orders.py:86: AssertionError
+________________ test_r2_discount_decision_table[DT-D1 T,T,T] _________________
+
+subtotal = 10000, premium = True, coupon = True, expected = 15
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, expected", [
+        pytest.param(10000, True, True, 15, id="DT-D1 T,T,T"),
+        pytest.param(10000, True, False, 15, id="DT-D2 T,T,F"),
+        pytest.param(10000, False, True, 5, id="DT-D3 T,F,T"),
+        pytest.param(10000, False, False, 0, id="DT-D4 T,F,F"),
+        pytest.param(9999, True, True, 10, id="DT-D5 F,T,T"),
+        pytest.param(9999, True, False, 10, id="DT-D6 F,T,F"),
+        pytest.param(9999, False, True, 5, id="DT-D7 F,F,T"),
+        pytest.param(9999, False, False, 0, id="DT-D8 F,F,F"),
+    ])
+    def test_r2_discount_decision_table(subtotal, premium, coupon, expected):
+>       assert discount_rate(subtotal, premium, coupon) == expected
+E       assert 10 == 15
+E        +  where 10 = discount_rate(10000, True, True)
+
+tests\test_pricing.py:51: AssertionError
+________________ test_r2_discount_decision_table[DT-D2 T,T,F] _________________
+
+subtotal = 10000, premium = True, coupon = False, expected = 15
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, expected", [
+        pytest.param(10000, True, True, 15, id="DT-D1 T,T,T"),
+        pytest.param(10000, True, False, 15, id="DT-D2 T,T,F"),
+        pytest.param(10000, False, True, 5, id="DT-D3 T,F,T"),
+        pytest.param(10000, False, False, 0, id="DT-D4 T,F,F"),
+        pytest.param(9999, True, True, 10, id="DT-D5 F,T,T"),
+        pytest.param(9999, True, False, 10, id="DT-D6 F,T,F"),
+        pytest.param(9999, False, True, 5, id="DT-D7 F,F,T"),
+        pytest.param(9999, False, False, 0, id="DT-D8 F,F,F"),
+    ])
+    def test_r2_discount_decision_table(subtotal, premium, coupon, expected):
+>       assert discount_rate(subtotal, premium, coupon) == expected
+E       assert 10 == 15
+E        +  where 10 = discount_rate(10000, True, False)
+
+tests\test_pricing.py:51: AssertionError
+___________ test_r2_premium_discount_threshold_boundaries[BV-10000] ___________
+
+subtotal = 10000, expected = 15
+
+    @pytest.mark.parametrize("subtotal, expected", [
+        pytest.param(0, 10, id="BV-0"),
+        pytest.param(9999, 10, id="BV-9999"),
+        pytest.param(10000, 15, id="BV-10000"),
+        pytest.param(10001, 15, id="BV-10001"),
+        pytest.param(50000, 15, id="EP-large"),
+    ])
+    def test_r2_premium_discount_threshold_boundaries(subtotal, expected):
+>       assert discount_rate(subtotal, True, False) == expected
+E       assert 10 == 15
+E        +  where 10 = discount_rate(10000, True, False)
+
+tests\test_pricing.py:62: AssertionError
+___________ test_r2_premium_discount_threshold_boundaries[BV-10001] ___________
+
+subtotal = 10001, expected = 15
+
+    @pytest.mark.parametrize("subtotal, expected", [
+        pytest.param(0, 10, id="BV-0"),
+        pytest.param(9999, 10, id="BV-9999"),
+        pytest.param(10000, 15, id="BV-10000"),
+        pytest.param(10001, 15, id="BV-10001"),
+        pytest.param(50000, 15, id="EP-large"),
+    ])
+    def test_r2_premium_discount_threshold_boundaries(subtotal, expected):
+>       assert discount_rate(subtotal, True, False) == expected
+E       assert 10 == 15
+E        +  where 10 = discount_rate(10001, True, False)
+
+tests\test_pricing.py:62: AssertionError
+___________ test_r2_premium_discount_threshold_boundaries[EP-large] ___________
+
+subtotal = 50000, expected = 15
+
+    @pytest.mark.parametrize("subtotal, expected", [
+        pytest.param(0, 10, id="BV-0"),
+        pytest.param(9999, 10, id="BV-9999"),
+        pytest.param(10000, 15, id="BV-10000"),
+        pytest.param(10001, 15, id="BV-10001"),
+        pytest.param(50000, 15, id="EP-large"),
+    ])
+    def test_r2_premium_discount_threshold_boundaries(subtotal, expected):
+>       assert discount_rate(subtotal, True, False) == expected
+E       assert 10 == 15
+E        +  where 10 = discount_rate(50000, True, False)
+
+tests\test_pricing.py:62: AssertionError
+_________________ test_r4_order_total[premium-15pct-at-10000] _________________
+
+subtotal = 10000, premium = True, coupon = False, express = False
+expected = 9000
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, express, expected", [
+        # 10000 - 1500 + 500
+        pytest.param(10000, True, False, False, 9000, id="premium-15pct-at-10000"),
+        # 9999 * 10% = 999.9 -> 999 ; 9999 - 999 + 500
+        pytest.param(9999, True, False, False, 9500, id="floor-premium-10pct"),
+        # 101 * 5% = 5.05 -> 5 ; 101 - 5 + 1000
+        pytest.param(101, False, True, False, 1096, id="floor-coupon-5pct"),
+        # 14999 * 5% = 749.95 -> 749 ; 14999 - 749 + 1500
+        pytest.param(14999, False, True, True, 15750, id="coupon-express-below-free"),
+        pytest.param(14999, False, False, False, 15999, id="no-discount-standard"),
+        pytest.param(0, True, True, True, 500, id="zero-subtotal-premium"),
+    ])
+    def test_r4_order_total(subtotal, premium, coupon, express, expected):
+>       assert order_total(subtotal, premium, coupon, express) == expected
+E       assert 9500 == 9000
+E        +  where 9500 = order_total(10000, True, False, False)
+
+tests\test_pricing.py:105: AssertionError
+____________ test_r4_shipping_based_on_original_subtotal[premium] _____________
+
+subtotal = 15000, premium = True, coupon = False, expected = 12750
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, expected", [
+        # 15000 - 2250 = 12750 (< 15000) but shipping stays free
+        pytest.param(15000, True, False, 12750, id="premium"),
+        # 15000 - 750 = 14250 (< 15000) but shipping stays free
+        pytest.param(15000, False, True, 14250, id="coupon"),
+    ])
+    def test_r4_shipping_based_on_original_subtotal(subtotal, premium, coupon, expected):
+>       assert order_total(subtotal, premium, coupon, True) == expected
+E       assert 13500 == 12750
+E        +  where 13500 = order_total(15000, True, False, True)
+
+tests\test_pricing.py:115: AssertionError
+___________________ test_r4_premium_and_coupon_do_not_stack ___________________
+
+    def test_r4_premium_and_coupon_do_not_stack():
+        # 20000 - 15% (3000) + free shipping; a stacked 20% would give 16000
+>       assert order_total(20000, True, True, False) == 17000
+E       assert 18000 == 17000
+E        +  where 18000 = order_total(20000, True, True, False)
+
+tests\test_pricing.py:120: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_orders.py::test_r6_successful_order_updates_stock_total_and_status
+FAILED tests/test_pricing.py::test_r2_discount_decision_table[DT-D1 T,T,T] - ...
+FAILED tests/test_pricing.py::test_r2_discount_decision_table[DT-D2 T,T,F] - ...
+FAILED tests/test_pricing.py::test_r2_premium_discount_threshold_boundaries[BV-10000]
+FAILED tests/test_pricing.py::test_r2_premium_discount_threshold_boundaries[BV-10001]
+FAILED tests/test_pricing.py::test_r2_premium_discount_threshold_boundaries[EP-large]
+FAILED tests/test_pricing.py::test_r4_order_total[premium-15pct-at-10000] - a...
+FAILED tests/test_pricing.py::test_r4_shipping_based_on_original_subtotal[premium]
+FAILED tests/test_pricing.py::test_r4_premium_and_coupon_do_not_stack - asser...
+9 failed, 60 passed in 0.17s
+
+
+### M05 bookstore/pricing.py:8 'if coupon:' -> 'if not coupon:' | starter: survived
+..                                                                       [100%]
+2 passed in 0.01s
+
+
+### M05 bookstore/pricing.py:8 'if coupon:' -> 'if not coupon:' | expanded: killed
+..............F.................F..FF..FF...................FFF..F...    [100%]
+================================== FAILURES ===================================
+________________________ test_r6_total_uses_all_flags _________________________
+
+shop = <bookstore.orders.Bookstore object at 0x0000018DB31742C0>
+
+    def test_r6_total_uses_all_flags(shop):
+        # subtotal 3 * 1000 = 3000, coupon 5% = 150, express 1500
+        total = shop.place('O1', 'B', 3, 1000, coupon=True, express=True)
+>       assert total == 4350
+E       assert 4500 == 4350
+
+tests\test_orders.py:95: AssertionError
+_______________________ test_r1_zero_subtotal_is_valid ________________________
+
+    def test_r1_zero_subtotal_is_valid():
+        # BV-0: smallest valid subtotal
+        assert discount_rate(0, True, False) == 10
+>       assert discount_rate(0, False, True) == 5
+E       assert 0 == 5
+E        +  where 0 = discount_rate(0, False, True)
+
+tests\test_pricing.py:32: AssertionError
+________________ test_r2_discount_decision_table[DT-D3 T,F,T] _________________
+
+subtotal = 10000, premium = False, coupon = True, expected = 5
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, expected", [
+        pytest.param(10000, True, True, 15, id="DT-D1 T,T,T"),
+        pytest.param(10000, True, False, 15, id="DT-D2 T,T,F"),
+        pytest.param(10000, False, True, 5, id="DT-D3 T,F,T"),
+        pytest.param(10000, False, False, 0, id="DT-D4 T,F,F"),
+        pytest.param(9999, True, True, 10, id="DT-D5 F,T,T"),
+        pytest.param(9999, True, False, 10, id="DT-D6 F,T,F"),
+        pytest.param(9999, False, True, 5, id="DT-D7 F,F,T"),
+        pytest.param(9999, False, False, 0, id="DT-D8 F,F,F"),
+    ])
+    def test_r2_discount_decision_table(subtotal, premium, coupon, expected):
+>       assert discount_rate(subtotal, premium, coupon) == expected
+E       assert 0 == 5
+E        +  where 0 = discount_rate(10000, False, True)
+
+tests\test_pricing.py:51: AssertionError
+________________ test_r2_discount_decision_table[DT-D4 T,F,F] _________________
+
+subtotal = 10000, premium = False, coupon = False, expected = 0
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, expected", [
+        pytest.param(10000, True, True, 15, id="DT-D1 T,T,T"),
+        pytest.param(10000, True, False, 15, id="DT-D2 T,T,F"),
+        pytest.param(10000, False, True, 5, id="DT-D3 T,F,T"),
+        pytest.param(10000, False, False, 0, id="DT-D4 T,F,F"),
+        pytest.param(9999, True, True, 10, id="DT-D5 F,T,T"),
+        pytest.param(9999, True, False, 10, id="DT-D6 F,T,F"),
+        pytest.param(9999, False, True, 5, id="DT-D7 F,F,T"),
+        pytest.param(9999, False, False, 0, id="DT-D8 F,F,F"),
+    ])
+    def test_r2_discount_decision_table(subtotal, premium, coupon, expected):
+>       assert discount_rate(subtotal, premium, coupon) == expected
+E       assert 5 == 0
+E        +  where 5 = discount_rate(10000, False, False)
+
+tests\test_pricing.py:51: AssertionError
+________________ test_r2_discount_decision_table[DT-D7 F,F,T] _________________
+
+subtotal = 9999, premium = False, coupon = True, expected = 5
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, expected", [
+        pytest.param(10000, True, True, 15, id="DT-D1 T,T,T"),
+        pytest.param(10000, True, False, 15, id="DT-D2 T,T,F"),
+        pytest.param(10000, False, True, 5, id="DT-D3 T,F,T"),
+        pytest.param(10000, False, False, 0, id="DT-D4 T,F,F"),
+        pytest.param(9999, True, True, 10, id="DT-D5 F,T,T"),
+        pytest.param(9999, True, False, 10, id="DT-D6 F,T,F"),
+        pytest.param(9999, False, True, 5, id="DT-D7 F,F,T"),
+        pytest.param(9999, False, False, 0, id="DT-D8 F,F,F"),
+    ])
+    def test_r2_discount_decision_table(subtotal, premium, coupon, expected):
+>       assert discount_rate(subtotal, premium, coupon) == expected
+E       assert 0 == 5
+E        +  where 0 = discount_rate(9999, False, True)
+
+tests\test_pricing.py:51: AssertionError
+________________ test_r2_discount_decision_table[DT-D8 F,F,F] _________________
+
+subtotal = 9999, premium = False, coupon = False, expected = 0
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, expected", [
+        pytest.param(10000, True, True, 15, id="DT-D1 T,T,T"),
+        pytest.param(10000, True, False, 15, id="DT-D2 T,T,F"),
+        pytest.param(10000, False, True, 5, id="DT-D3 T,F,T"),
+        pytest.param(10000, False, False, 0, id="DT-D4 T,F,F"),
+        pytest.param(9999, True, True, 10, id="DT-D5 F,T,T"),
+        pytest.param(9999, True, False, 10, id="DT-D6 F,T,F"),
+        pytest.param(9999, False, True, 5, id="DT-D7 F,F,T"),
+        pytest.param(9999, False, False, 0, id="DT-D8 F,F,F"),
+    ])
+    def test_r2_discount_decision_table(subtotal, premium, coupon, expected):
+>       assert discount_rate(subtotal, premium, coupon) == expected
+E       assert 5 == 0
+E        +  where 5 = discount_rate(9999, False, False)
+
+tests\test_pricing.py:51: AssertionError
+___________________ test_r4_order_total[floor-coupon-5pct] ____________________
+
+subtotal = 101, premium = False, coupon = True, express = False, expected = 1096
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, express, expected", [
+        # 10000 - 1500 + 500
+        pytest.param(10000, True, False, False, 9000, id="premium-15pct-at-10000"),
+        # 9999 * 10% = 999.9 -> 999 ; 9999 - 999 + 500
+        pytest.param(9999, True, False, False, 9500, id="floor-premium-10pct"),
+        # 101 * 5% = 5.05 -> 5 ; 101 - 5 + 1000
+        pytest.param(101, False, True, False, 1096, id="floor-coupon-5pct"),
+        # 14999 * 5% = 749.95 -> 749 ; 14999 - 749 + 1500
+        pytest.param(14999, False, True, True, 15750, id="coupon-express-below-free"),
+        pytest.param(14999, False, False, False, 15999, id="no-discount-standard"),
+        pytest.param(0, True, True, True, 500, id="zero-subtotal-premium"),
+    ])
+    def test_r4_order_total(subtotal, premium, coupon, express, expected):
+>       assert order_total(subtotal, premium, coupon, express) == expected
+E       assert 1101 == 1096
+E        +  where 1101 = order_total(101, False, True, False)
+
+tests\test_pricing.py:105: AssertionError
+_______________ test_r4_order_total[coupon-express-below-free] ________________
+
+subtotal = 14999, premium = False, coupon = True, express = True
+expected = 15750
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, express, expected", [
+        # 10000 - 1500 + 500
+        pytest.param(10000, True, False, False, 9000, id="premium-15pct-at-10000"),
+        # 9999 * 10% = 999.9 -> 999 ; 9999 - 999 + 500
+        pytest.param(9999, True, False, False, 9500, id="floor-premium-10pct"),
+        # 101 * 5% = 5.05 -> 5 ; 101 - 5 + 1000
+        pytest.param(101, False, True, False, 1096, id="floor-coupon-5pct"),
+        # 14999 * 5% = 749.95 -> 749 ; 14999 - 749 + 1500
+        pytest.param(14999, False, True, True, 15750, id="coupon-express-below-free"),
+        pytest.param(14999, False, False, False, 15999, id="no-discount-standard"),
+        pytest.param(0, True, True, True, 500, id="zero-subtotal-premium"),
+    ])
+    def test_r4_order_total(subtotal, premium, coupon, express, expected):
+>       assert order_total(subtotal, premium, coupon, express) == expected
+E       assert 16499 == 15750
+E        +  where 16499 = order_total(14999, False, True, True)
+
+tests\test_pricing.py:105: AssertionError
+__________________ test_r4_order_total[no-discount-standard] __________________
+
+subtotal = 14999, premium = False, coupon = False, express = False
+expected = 15999
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, express, expected", [
+        # 10000 - 1500 + 500
+        pytest.param(10000, True, False, False, 9000, id="premium-15pct-at-10000"),
+        # 9999 * 10% = 999.9 -> 999 ; 9999 - 999 + 500
+        pytest.param(9999, True, False, False, 9500, id="floor-premium-10pct"),
+        # 101 * 5% = 5.05 -> 5 ; 101 - 5 + 1000
+        pytest.param(101, False, True, False, 1096, id="floor-coupon-5pct"),
+        # 14999 * 5% = 749.95 -> 749 ; 14999 - 749 + 1500
+        pytest.param(14999, False, True, True, 15750, id="coupon-express-below-free"),
+        pytest.param(14999, False, False, False, 15999, id="no-discount-standard"),
+        pytest.param(0, True, True, True, 500, id="zero-subtotal-premium"),
+    ])
+    def test_r4_order_total(subtotal, premium, coupon, express, expected):
+>       assert order_total(subtotal, premium, coupon, express) == expected
+E       assert 15250 == 15999
+E        +  where 15250 = order_total(14999, False, False, False)
+
+tests\test_pricing.py:105: AssertionError
+_____________ test_r4_shipping_based_on_original_subtotal[coupon] _____________
+
+subtotal = 15000, premium = False, coupon = True, expected = 14250
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, expected", [
+        # 15000 - 2250 = 12750 (< 15000) but shipping stays free
+        pytest.param(15000, True, False, 12750, id="premium"),
+        # 15000 - 750 = 14250 (< 15000) but shipping stays free
+        pytest.param(15000, False, True, 14250, id="coupon"),
+    ])
+    def test_r4_shipping_based_on_original_subtotal(subtotal, premium, coupon, expected):
+>       assert order_total(subtotal, premium, coupon, True) == expected
+E       assert 15000 == 14250
+E        +  where 15000 = order_total(15000, False, True, True)
+
+tests\test_pricing.py:115: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_orders.py::test_r6_total_uses_all_flags - assert 4500 == 4350
+FAILED tests/test_pricing.py::test_r1_zero_subtotal_is_valid - assert 0 == 5
+FAILED tests/test_pricing.py::test_r2_discount_decision_table[DT-D3 T,F,T] - ...
+FAILED tests/test_pricing.py::test_r2_discount_decision_table[DT-D4 T,F,F] - ...
+FAILED tests/test_pricing.py::test_r2_discount_decision_table[DT-D7 F,F,T] - ...
+FAILED tests/test_pricing.py::test_r2_discount_decision_table[DT-D8 F,F,F] - ...
+FAILED tests/test_pricing.py::test_r4_order_total[floor-coupon-5pct] - assert...
+FAILED tests/test_pricing.py::test_r4_order_total[coupon-express-below-free]
+FAILED tests/test_pricing.py::test_r4_order_total[no-discount-standard] - ass...
+FAILED tests/test_pricing.py::test_r4_shipping_based_on_original_subtotal[coupon]
+10 failed, 59 passed in 0.17s
+
+
+### M06 bookstore/pricing.py:16 'subtotal >= 15000' -> 'subtotal > 15000' | starter: survived
+..                                                                       [100%]
+2 passed in 0.01s
+
+
+### M06 bookstore/pricing.py:16 'subtotal >= 15000' -> 'subtotal > 15000' | expanded: killed
+..............................................FFFF......F.......FF...    [100%]
+================================== FAILURES ===================================
+________________ test_r3_shipping_decision_table[DT-S1 T,T,T] _________________
+
+subtotal = 15000, premium = True, express = True, expected = 0
+
+    @pytest.mark.parametrize("subtotal, premium, express, expected", [
+        pytest.param(15000, True, True, 0, id="DT-S1 T,T,T"),
+        pytest.param(15000, True, False, 0, id="DT-S2 T,T,F"),
+        pytest.param(15000, False, True, 0, id="DT-S3 T,F,T"),
+        pytest.param(15000, False, False, 0, id="DT-S4 T,F,F"),
+        pytest.param(14999, True, True, 500, id="DT-S5 F,T,T"),
+        pytest.param(14999, True, False, 500, id="DT-S6 F,T,F"),
+        pytest.param(14999, False, True, 1500, id="DT-S7 F,F,T"),
+        pytest.param(14999, False, False, 1000, id="DT-S8 F,F,F"),
+    ])
+    def test_r3_shipping_decision_table(subtotal, premium, express, expected):
+>       assert shipping_fee(subtotal, premium, express) == expected
+E       assert 500 == 0
+E        +  where 500 = shipping_fee(15000, True, True)
+
+tests\test_pricing.py:78: AssertionError
+________________ test_r3_shipping_decision_table[DT-S2 T,T,F] _________________
+
+subtotal = 15000, premium = True, express = False, expected = 0
+
+    @pytest.mark.parametrize("subtotal, premium, express, expected", [
+        pytest.param(15000, True, True, 0, id="DT-S1 T,T,T"),
+        pytest.param(15000, True, False, 0, id="DT-S2 T,T,F"),
+        pytest.param(15000, False, True, 0, id="DT-S3 T,F,T"),
+        pytest.param(15000, False, False, 0, id="DT-S4 T,F,F"),
+        pytest.param(14999, True, True, 500, id="DT-S5 F,T,T"),
+        pytest.param(14999, True, False, 500, id="DT-S6 F,T,F"),
+        pytest.param(14999, False, True, 1500, id="DT-S7 F,F,T"),
+        pytest.param(14999, False, False, 1000, id="DT-S8 F,F,F"),
+    ])
+    def test_r3_shipping_decision_table(subtotal, premium, express, expected):
+>       assert shipping_fee(subtotal, premium, express) == expected
+E       assert 500 == 0
+E        +  where 500 = shipping_fee(15000, True, False)
+
+tests\test_pricing.py:78: AssertionError
+________________ test_r3_shipping_decision_table[DT-S3 T,F,T] _________________
+
+subtotal = 15000, premium = False, express = True, expected = 0
+
+    @pytest.mark.parametrize("subtotal, premium, express, expected", [
+        pytest.param(15000, True, True, 0, id="DT-S1 T,T,T"),
+        pytest.param(15000, True, False, 0, id="DT-S2 T,T,F"),
+        pytest.param(15000, False, True, 0, id="DT-S3 T,F,T"),
+        pytest.param(15000, False, False, 0, id="DT-S4 T,F,F"),
+        pytest.param(14999, True, True, 500, id="DT-S5 F,T,T"),
+        pytest.param(14999, True, False, 500, id="DT-S6 F,T,F"),
+        pytest.param(14999, False, True, 1500, id="DT-S7 F,F,T"),
+        pytest.param(14999, False, False, 1000, id="DT-S8 F,F,F"),
+    ])
+    def test_r3_shipping_decision_table(subtotal, premium, express, expected):
+>       assert shipping_fee(subtotal, premium, express) == expected
+E       assert 1500 == 0
+E        +  where 1500 = shipping_fee(15000, False, True)
+
+tests\test_pricing.py:78: AssertionError
+________________ test_r3_shipping_decision_table[DT-S4 T,F,F] _________________
+
+subtotal = 15000, premium = False, express = False, expected = 0
+
+    @pytest.mark.parametrize("subtotal, premium, express, expected", [
+        pytest.param(15000, True, True, 0, id="DT-S1 T,T,T"),
+        pytest.param(15000, True, False, 0, id="DT-S2 T,T,F"),
+        pytest.param(15000, False, True, 0, id="DT-S3 T,F,T"),
+        pytest.param(15000, False, False, 0, id="DT-S4 T,F,F"),
+        pytest.param(14999, True, True, 500, id="DT-S5 F,T,T"),
+        pytest.param(14999, True, False, 500, id="DT-S6 F,T,F"),
+        pytest.param(14999, False, True, 1500, id="DT-S7 F,F,T"),
+        pytest.param(14999, False, False, 1000, id="DT-S8 F,F,F"),
+    ])
+    def test_r3_shipping_decision_table(subtotal, premium, express, expected):
+>       assert shipping_fee(subtotal, premium, express) == expected
+E       assert 1000 == 0
+E        +  where 1000 = shipping_fee(15000, False, False)
+
+tests\test_pricing.py:78: AssertionError
+_______________ test_r3_shipping_threshold_boundaries[BV-15000] _______________
+
+subtotal = 15000, expected = 0
+
+    @pytest.mark.parametrize("subtotal, expected", [
+        pytest.param(0, 1500, id="BV-0"),
+        pytest.param(14999, 1500, id="BV-14999"),
+        pytest.param(15000, 0, id="BV-15000"),
+        pytest.param(15001, 0, id="BV-15001"),
+    ])
+    def test_r3_shipping_threshold_boundaries(subtotal, expected):
+>       assert shipping_fee(subtotal, False, True) == expected
+E       assert 1500 == 0
+E        +  where 1500 = shipping_fee(15000, False, True)
+
+tests\test_pricing.py:88: AssertionError
+____________ test_r4_shipping_based_on_original_subtotal[premium] _____________
+
+subtotal = 15000, premium = True, coupon = False, expected = 12750
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, expected", [
+        # 15000 - 2250 = 12750 (< 15000) but shipping stays free
+        pytest.param(15000, True, False, 12750, id="premium"),
+        # 15000 - 750 = 14250 (< 15000) but shipping stays free
+        pytest.param(15000, False, True, 14250, id="coupon"),
+    ])
+    def test_r4_shipping_based_on_original_subtotal(subtotal, premium, coupon, expected):
+>       assert order_total(subtotal, premium, coupon, True) == expected
+E       assert 13250 == 12750
+E        +  where 13250 = order_total(15000, True, False, True)
+
+tests\test_pricing.py:115: AssertionError
+_____________ test_r4_shipping_based_on_original_subtotal[coupon] _____________
+
+subtotal = 15000, premium = False, coupon = True, expected = 14250
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, expected", [
+        # 15000 - 2250 = 12750 (< 15000) but shipping stays free
+        pytest.param(15000, True, False, 12750, id="premium"),
+        # 15000 - 750 = 14250 (< 15000) but shipping stays free
+        pytest.param(15000, False, True, 14250, id="coupon"),
+    ])
+    def test_r4_shipping_based_on_original_subtotal(subtotal, premium, coupon, expected):
+>       assert order_total(subtotal, premium, coupon, True) == expected
+E       assert 15750 == 14250
+E        +  where 15750 = order_total(15000, False, True, True)
+
+tests\test_pricing.py:115: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_pricing.py::test_r3_shipping_decision_table[DT-S1 T,T,T] - ...
+FAILED tests/test_pricing.py::test_r3_shipping_decision_table[DT-S2 T,T,F] - ...
+FAILED tests/test_pricing.py::test_r3_shipping_decision_table[DT-S3 T,F,T] - ...
+FAILED tests/test_pricing.py::test_r3_shipping_decision_table[DT-S4 T,F,F] - ...
+FAILED tests/test_pricing.py::test_r3_shipping_threshold_boundaries[BV-15000]
+FAILED tests/test_pricing.py::test_r4_shipping_based_on_original_subtotal[premium]
+FAILED tests/test_pricing.py::test_r4_shipping_based_on_original_subtotal[coupon]
+7 failed, 62 passed in 0.16s
+
+
+### M07 bookstore/pricing.py:16 'subtotal >= 15000' -> 'subtotal > 14999' | starter: survived
+..                                                                       [100%]
+2 passed in 0.01s
+
+
+### M07 bookstore/pricing.py:16 'subtotal >= 15000' -> 'subtotal > 14999' | expanded: survived
+.....................................................................    [100%]
+69 passed in 0.09s
+
+
+### M08 bookstore/pricing.py:19 'return 500' -> 'return 1000' | starter: survived
+..                                                                       [100%]
+2 passed in 0.01s
+
+
+### M08 bookstore/pricing.py:19 'return 500' -> 'return 1000' | expanded: killed
+.............F....................................FF......FF...F.....    [100%]
+================================== FAILURES ===================================
+___________ test_r6_successful_order_updates_stock_total_and_status ___________
+
+shop = <bookstore.orders.Bookstore object at 0x0000012DC1498590>
+
+    def test_r6_successful_order_updates_stock_total_and_status(shop):
+        # subtotal 2 * 5000 = 10000, premium -> 15% discount, 500 shipping
+        total = shop.place('O1', 'A', 2, 5000, premium=True)
+>       assert total == 9000
+E       assert 9500 == 9000
+
+tests\test_orders.py:86: AssertionError
+________________ test_r3_shipping_decision_table[DT-S5 F,T,T] _________________
+
+subtotal = 14999, premium = True, express = True, expected = 500
+
+    @pytest.mark.parametrize("subtotal, premium, express, expected", [
+        pytest.param(15000, True, True, 0, id="DT-S1 T,T,T"),
+        pytest.param(15000, True, False, 0, id="DT-S2 T,T,F"),
+        pytest.param(15000, False, True, 0, id="DT-S3 T,F,T"),
+        pytest.param(15000, False, False, 0, id="DT-S4 T,F,F"),
+        pytest.param(14999, True, True, 500, id="DT-S5 F,T,T"),
+        pytest.param(14999, True, False, 500, id="DT-S6 F,T,F"),
+        pytest.param(14999, False, True, 1500, id="DT-S7 F,F,T"),
+        pytest.param(14999, False, False, 1000, id="DT-S8 F,F,F"),
+    ])
+    def test_r3_shipping_decision_table(subtotal, premium, express, expected):
+>       assert shipping_fee(subtotal, premium, express) == expected
+E       assert 1000 == 500
+E        +  where 1000 = shipping_fee(14999, True, True)
+
+tests\test_pricing.py:78: AssertionError
+________________ test_r3_shipping_decision_table[DT-S6 F,T,F] _________________
+
+subtotal = 14999, premium = True, express = False, expected = 500
+
+    @pytest.mark.parametrize("subtotal, premium, express, expected", [
+        pytest.param(15000, True, True, 0, id="DT-S1 T,T,T"),
+        pytest.param(15000, True, False, 0, id="DT-S2 T,T,F"),
+        pytest.param(15000, False, True, 0, id="DT-S3 T,F,T"),
+        pytest.param(15000, False, False, 0, id="DT-S4 T,F,F"),
+        pytest.param(14999, True, True, 500, id="DT-S5 F,T,T"),
+        pytest.param(14999, True, False, 500, id="DT-S6 F,T,F"),
+        pytest.param(14999, False, True, 1500, id="DT-S7 F,F,T"),
+        pytest.param(14999, False, False, 1000, id="DT-S8 F,F,F"),
+    ])
+    def test_r3_shipping_decision_table(subtotal, premium, express, expected):
+>       assert shipping_fee(subtotal, premium, express) == expected
+E       assert 1000 == 500
+E        +  where 1000 = shipping_fee(14999, True, False)
+
+tests\test_pricing.py:78: AssertionError
+_________________ test_r4_order_total[premium-15pct-at-10000] _________________
+
+subtotal = 10000, premium = True, coupon = False, express = False
+expected = 9000
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, express, expected", [
+        # 10000 - 1500 + 500
+        pytest.param(10000, True, False, False, 9000, id="premium-15pct-at-10000"),
+        # 9999 * 10% = 999.9 -> 999 ; 9999 - 999 + 500
+        pytest.param(9999, True, False, False, 9500, id="floor-premium-10pct"),
+        # 101 * 5% = 5.05 -> 5 ; 101 - 5 + 1000
+        pytest.param(101, False, True, False, 1096, id="floor-coupon-5pct"),
+        # 14999 * 5% = 749.95 -> 749 ; 14999 - 749 + 1500
+        pytest.param(14999, False, True, True, 15750, id="coupon-express-below-free"),
+        pytest.param(14999, False, False, False, 15999, id="no-discount-standard"),
+        pytest.param(0, True, True, True, 500, id="zero-subtotal-premium"),
+    ])
+    def test_r4_order_total(subtotal, premium, coupon, express, expected):
+>       assert order_total(subtotal, premium, coupon, express) == expected
+E       assert 9500 == 9000
+E        +  where 9500 = order_total(10000, True, False, False)
+
+tests\test_pricing.py:105: AssertionError
+__________________ test_r4_order_total[floor-premium-10pct] ___________________
+
+subtotal = 9999, premium = True, coupon = False, express = False
+expected = 9500
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, express, expected", [
+        # 10000 - 1500 + 500
+        pytest.param(10000, True, False, False, 9000, id="premium-15pct-at-10000"),
+        # 9999 * 10% = 999.9 -> 999 ; 9999 - 999 + 500
+        pytest.param(9999, True, False, False, 9500, id="floor-premium-10pct"),
+        # 101 * 5% = 5.05 -> 5 ; 101 - 5 + 1000
+        pytest.param(101, False, True, False, 1096, id="floor-coupon-5pct"),
+        # 14999 * 5% = 749.95 -> 749 ; 14999 - 749 + 1500
+        pytest.param(14999, False, True, True, 15750, id="coupon-express-below-free"),
+        pytest.param(14999, False, False, False, 15999, id="no-discount-standard"),
+        pytest.param(0, True, True, True, 500, id="zero-subtotal-premium"),
+    ])
+    def test_r4_order_total(subtotal, premium, coupon, express, expected):
+>       assert order_total(subtotal, premium, coupon, express) == expected
+E       assert 10000 == 9500
+E        +  where 10000 = order_total(9999, True, False, False)
+
+tests\test_pricing.py:105: AssertionError
+_________________ test_r4_order_total[zero-subtotal-premium] __________________
+
+subtotal = 0, premium = True, coupon = True, express = True, expected = 500
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, express, expected", [
+        # 10000 - 1500 + 500
+        pytest.param(10000, True, False, False, 9000, id="premium-15pct-at-10000"),
+        # 9999 * 10% = 999.9 -> 999 ; 9999 - 999 + 500
+        pytest.param(9999, True, False, False, 9500, id="floor-premium-10pct"),
+        # 101 * 5% = 5.05 -> 5 ; 101 - 5 + 1000
+        pytest.param(101, False, True, False, 1096, id="floor-coupon-5pct"),
+        # 14999 * 5% = 749.95 -> 749 ; 14999 - 749 + 1500
+        pytest.param(14999, False, True, True, 15750, id="coupon-express-below-free"),
+        pytest.param(14999, False, False, False, 15999, id="no-discount-standard"),
+        pytest.param(0, True, True, True, 500, id="zero-subtotal-premium"),
+    ])
+    def test_r4_order_total(subtotal, premium, coupon, express, expected):
+>       assert order_total(subtotal, premium, coupon, express) == expected
+E       assert 1000 == 500
+E        +  where 1000 = order_total(0, True, True, True)
+
+tests\test_pricing.py:105: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_orders.py::test_r6_successful_order_updates_stock_total_and_status
+FAILED tests/test_pricing.py::test_r3_shipping_decision_table[DT-S5 F,T,T] - ...
+FAILED tests/test_pricing.py::test_r3_shipping_decision_table[DT-S6 F,T,F] - ...
+FAILED tests/test_pricing.py::test_r4_order_total[premium-15pct-at-10000] - a...
+FAILED tests/test_pricing.py::test_r4_order_total[floor-premium-10pct] - asse...
+FAILED tests/test_pricing.py::test_r4_order_total[zero-subtotal-premium] - as...
+6 failed, 63 passed in 0.16s
+
+
+### M09 bookstore/pricing.py:21 'return 1500' -> 'return 1000' | starter: survived
+..                                                                       [100%]
+2 passed in 0.01s
+
+
+### M09 bookstore/pricing.py:21 'return 1500' -> 'return 1000' | expanded: killed
+..............F.....................................F.FF.....F.......    [100%]
+================================== FAILURES ===================================
+________________________ test_r6_total_uses_all_flags _________________________
+
+shop = <bookstore.orders.Bookstore object at 0x000001DF041457F0>
+
+    def test_r6_total_uses_all_flags(shop):
+        # subtotal 3 * 1000 = 3000, coupon 5% = 150, express 1500
+        total = shop.place('O1', 'B', 3, 1000, coupon=True, express=True)
+>       assert total == 4350
+E       assert 3850 == 4350
+
+tests\test_orders.py:95: AssertionError
+________________ test_r3_shipping_decision_table[DT-S7 F,F,T] _________________
+
+subtotal = 14999, premium = False, express = True, expected = 1500
+
+    @pytest.mark.parametrize("subtotal, premium, express, expected", [
+        pytest.param(15000, True, True, 0, id="DT-S1 T,T,T"),
+        pytest.param(15000, True, False, 0, id="DT-S2 T,T,F"),
+        pytest.param(15000, False, True, 0, id="DT-S3 T,F,T"),
+        pytest.param(15000, False, False, 0, id="DT-S4 T,F,F"),
+        pytest.param(14999, True, True, 500, id="DT-S5 F,T,T"),
+        pytest.param(14999, True, False, 500, id="DT-S6 F,T,F"),
+        pytest.param(14999, False, True, 1500, id="DT-S7 F,F,T"),
+        pytest.param(14999, False, False, 1000, id="DT-S8 F,F,F"),
+    ])
+    def test_r3_shipping_decision_table(subtotal, premium, express, expected):
+>       assert shipping_fee(subtotal, premium, express) == expected
+E       assert 1000 == 1500
+E        +  where 1000 = shipping_fee(14999, False, True)
+
+tests\test_pricing.py:78: AssertionError
+_________________ test_r3_shipping_threshold_boundaries[BV-0] _________________
+
+subtotal = 0, expected = 1500
+
+    @pytest.mark.parametrize("subtotal, expected", [
+        pytest.param(0, 1500, id="BV-0"),
+        pytest.param(14999, 1500, id="BV-14999"),
+        pytest.param(15000, 0, id="BV-15000"),
+        pytest.param(15001, 0, id="BV-15001"),
+    ])
+    def test_r3_shipping_threshold_boundaries(subtotal, expected):
+>       assert shipping_fee(subtotal, False, True) == expected
+E       assert 1000 == 1500
+E        +  where 1000 = shipping_fee(0, False, True)
+
+tests\test_pricing.py:88: AssertionError
+_______________ test_r3_shipping_threshold_boundaries[BV-14999] _______________
+
+subtotal = 14999, expected = 1500
+
+    @pytest.mark.parametrize("subtotal, expected", [
+        pytest.param(0, 1500, id="BV-0"),
+        pytest.param(14999, 1500, id="BV-14999"),
+        pytest.param(15000, 0, id="BV-15000"),
+        pytest.param(15001, 0, id="BV-15001"),
+    ])
+    def test_r3_shipping_threshold_boundaries(subtotal, expected):
+>       assert shipping_fee(subtotal, False, True) == expected
+E       assert 1000 == 1500
+E        +  where 1000 = shipping_fee(14999, False, True)
+
+tests\test_pricing.py:88: AssertionError
+_______________ test_r4_order_total[coupon-express-below-free] ________________
+
+subtotal = 14999, premium = False, coupon = True, express = True
+expected = 15750
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, express, expected", [
+        # 10000 - 1500 + 500
+        pytest.param(10000, True, False, False, 9000, id="premium-15pct-at-10000"),
+        # 9999 * 10% = 999.9 -> 999 ; 9999 - 999 + 500
+        pytest.param(9999, True, False, False, 9500, id="floor-premium-10pct"),
+        # 101 * 5% = 5.05 -> 5 ; 101 - 5 + 1000
+        pytest.param(101, False, True, False, 1096, id="floor-coupon-5pct"),
+        # 14999 * 5% = 749.95 -> 749 ; 14999 - 749 + 1500
+        pytest.param(14999, False, True, True, 15750, id="coupon-express-below-free"),
+        pytest.param(14999, False, False, False, 15999, id="no-discount-standard"),
+        pytest.param(0, True, True, True, 500, id="zero-subtotal-premium"),
+    ])
+    def test_r4_order_total(subtotal, premium, coupon, express, expected):
+>       assert order_total(subtotal, premium, coupon, express) == expected
+E       assert 15250 == 15750
+E        +  where 15250 = order_total(14999, False, True, True)
+
+tests\test_pricing.py:105: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_orders.py::test_r6_total_uses_all_flags - assert 3850 == 4350
+FAILED tests/test_pricing.py::test_r3_shipping_decision_table[DT-S7 F,F,T] - ...
+FAILED tests/test_pricing.py::test_r3_shipping_threshold_boundaries[BV-0] - a...
+FAILED tests/test_pricing.py::test_r3_shipping_threshold_boundaries[BV-14999]
+FAILED tests/test_pricing.py::test_r4_order_total[coupon-express-below-free]
+5 failed, 64 passed in 0.15s
+
+
+### M10 bookstore/pricing.py:26 '// 100' -> '/ 100' | starter: survived
+..                                                                       [100%]
+2 passed in 0.02s
+
+
+### M10 bookstore/pricing.py:26 '// 100' -> '/ 100' | expanded: killed
+...........................................................FFF.......    [100%]
+================================== FAILURES ===================================
+__________________ test_r4_order_total[floor-premium-10pct] ___________________
+
+subtotal = 9999, premium = True, coupon = False, express = False
+expected = 9500
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, express, expected", [
+        # 10000 - 1500 + 500
+        pytest.param(10000, True, False, False, 9000, id="premium-15pct-at-10000"),
+        # 9999 * 10% = 999.9 -> 999 ; 9999 - 999 + 500
+        pytest.param(9999, True, False, False, 9500, id="floor-premium-10pct"),
+        # 101 * 5% = 5.05 -> 5 ; 101 - 5 + 1000
+        pytest.param(101, False, True, False, 1096, id="floor-coupon-5pct"),
+        # 14999 * 5% = 749.95 -> 749 ; 14999 - 749 + 1500
+        pytest.param(14999, False, True, True, 15750, id="coupon-express-below-free"),
+        pytest.param(14999, False, False, False, 15999, id="no-discount-standard"),
+        pytest.param(0, True, True, True, 500, id="zero-subtotal-premium"),
+    ])
+    def test_r4_order_total(subtotal, premium, coupon, express, expected):
+>       assert order_total(subtotal, premium, coupon, express) == expected
+E       assert 9499.1 == 9500
+E        +  where 9499.1 = order_total(9999, True, False, False)
+
+tests\test_pricing.py:105: AssertionError
+___________________ test_r4_order_total[floor-coupon-5pct] ____________________
+
+subtotal = 101, premium = False, coupon = True, express = False, expected = 1096
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, express, expected", [
+        # 10000 - 1500 + 500
+        pytest.param(10000, True, False, False, 9000, id="premium-15pct-at-10000"),
+        # 9999 * 10% = 999.9 -> 999 ; 9999 - 999 + 500
+        pytest.param(9999, True, False, False, 9500, id="floor-premium-10pct"),
+        # 101 * 5% = 5.05 -> 5 ; 101 - 5 + 1000
+        pytest.param(101, False, True, False, 1096, id="floor-coupon-5pct"),
+        # 14999 * 5% = 749.95 -> 749 ; 14999 - 749 + 1500
+        pytest.param(14999, False, True, True, 15750, id="coupon-express-below-free"),
+        pytest.param(14999, False, False, False, 15999, id="no-discount-standard"),
+        pytest.param(0, True, True, True, 500, id="zero-subtotal-premium"),
+    ])
+    def test_r4_order_total(subtotal, premium, coupon, express, expected):
+>       assert order_total(subtotal, premium, coupon, express) == expected
+E       assert 1095.95 == 1096
+E        +  where 1095.95 = order_total(101, False, True, False)
+
+tests\test_pricing.py:105: AssertionError
+_______________ test_r4_order_total[coupon-express-below-free] ________________
+
+subtotal = 14999, premium = False, coupon = True, express = True
+expected = 15750
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, express, expected", [
+        # 10000 - 1500 + 500
+        pytest.param(10000, True, False, False, 9000, id="premium-15pct-at-10000"),
+        # 9999 * 10% = 999.9 -> 999 ; 9999 - 999 + 500
+        pytest.param(9999, True, False, False, 9500, id="floor-premium-10pct"),
+        # 101 * 5% = 5.05 -> 5 ; 101 - 5 + 1000
+        pytest.param(101, False, True, False, 1096, id="floor-coupon-5pct"),
+        # 14999 * 5% = 749.95 -> 749 ; 14999 - 749 + 1500
+        pytest.param(14999, False, True, True, 15750, id="coupon-express-below-free"),
+        pytest.param(14999, False, False, False, 15999, id="no-discount-standard"),
+        pytest.param(0, True, True, True, 500, id="zero-subtotal-premium"),
+    ])
+    def test_r4_order_total(subtotal, premium, coupon, express, expected):
+>       assert order_total(subtotal, premium, coupon, express) == expected
+E       assert 15749.05 == 15750
+E        +  where 15749.05 = order_total(14999, False, True, True)
+
+tests\test_pricing.py:105: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_pricing.py::test_r4_order_total[floor-premium-10pct] - asse...
+FAILED tests/test_pricing.py::test_r4_order_total[floor-coupon-5pct] - assert...
+FAILED tests/test_pricing.py::test_r4_order_total[coupon-express-below-free]
+3 failed, 66 passed in 0.15s
+
+
+### M11 bookstore/pricing.py:27 'subtotal - discount' -> 'subtotal + discount' | starter: survived
+..                                                                       [100%]
+2 passed in 0.01s
+
+
+### M11 bookstore/pricing.py:27 'subtotal - discount' -> 'subtotal + discount' | expanded: killed
+.............FF...........................................FFFF..FFF..    [100%]
+================================== FAILURES ===================================
+___________ test_r6_successful_order_updates_stock_total_and_status ___________
+
+shop = <bookstore.orders.Bookstore object at 0x000001FC987D4F20>
+
+    def test_r6_successful_order_updates_stock_total_and_status(shop):
+        # subtotal 2 * 5000 = 10000, premium -> 15% discount, 500 shipping
+        total = shop.place('O1', 'A', 2, 5000, premium=True)
+>       assert total == 9000
+E       assert 12000 == 9000
+
+tests\test_orders.py:86: AssertionError
+________________________ test_r6_total_uses_all_flags _________________________
+
+shop = <bookstore.orders.Bookstore object at 0x000001FC98779430>
+
+    def test_r6_total_uses_all_flags(shop):
+        # subtotal 3 * 1000 = 3000, coupon 5% = 150, express 1500
+        total = shop.place('O1', 'B', 3, 1000, coupon=True, express=True)
+>       assert total == 4350
+E       assert 4650 == 4350
+
+tests\test_orders.py:95: AssertionError
+_________________ test_r4_order_total[premium-15pct-at-10000] _________________
+
+subtotal = 10000, premium = True, coupon = False, express = False
+expected = 9000
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, express, expected", [
+        # 10000 - 1500 + 500
+        pytest.param(10000, True, False, False, 9000, id="premium-15pct-at-10000"),
+        # 9999 * 10% = 999.9 -> 999 ; 9999 - 999 + 500
+        pytest.param(9999, True, False, False, 9500, id="floor-premium-10pct"),
+        # 101 * 5% = 5.05 -> 5 ; 101 - 5 + 1000
+        pytest.param(101, False, True, False, 1096, id="floor-coupon-5pct"),
+        # 14999 * 5% = 749.95 -> 749 ; 14999 - 749 + 1500
+        pytest.param(14999, False, True, True, 15750, id="coupon-express-below-free"),
+        pytest.param(14999, False, False, False, 15999, id="no-discount-standard"),
+        pytest.param(0, True, True, True, 500, id="zero-subtotal-premium"),
+    ])
+    def test_r4_order_total(subtotal, premium, coupon, express, expected):
+>       assert order_total(subtotal, premium, coupon, express) == expected
+E       assert 12000 == 9000
+E        +  where 12000 = order_total(10000, True, False, False)
+
+tests\test_pricing.py:105: AssertionError
+__________________ test_r4_order_total[floor-premium-10pct] ___________________
+
+subtotal = 9999, premium = True, coupon = False, express = False
+expected = 9500
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, express, expected", [
+        # 10000 - 1500 + 500
+        pytest.param(10000, True, False, False, 9000, id="premium-15pct-at-10000"),
+        # 9999 * 10% = 999.9 -> 999 ; 9999 - 999 + 500
+        pytest.param(9999, True, False, False, 9500, id="floor-premium-10pct"),
+        # 101 * 5% = 5.05 -> 5 ; 101 - 5 + 1000
+        pytest.param(101, False, True, False, 1096, id="floor-coupon-5pct"),
+        # 14999 * 5% = 749.95 -> 749 ; 14999 - 749 + 1500
+        pytest.param(14999, False, True, True, 15750, id="coupon-express-below-free"),
+        pytest.param(14999, False, False, False, 15999, id="no-discount-standard"),
+        pytest.param(0, True, True, True, 500, id="zero-subtotal-premium"),
+    ])
+    def test_r4_order_total(subtotal, premium, coupon, express, expected):
+>       assert order_total(subtotal, premium, coupon, express) == expected
+E       assert 11498 == 9500
+E        +  where 11498 = order_total(9999, True, False, False)
+
+tests\test_pricing.py:105: AssertionError
+___________________ test_r4_order_total[floor-coupon-5pct] ____________________
+
+subtotal = 101, premium = False, coupon = True, express = False, expected = 1096
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, express, expected", [
+        # 10000 - 1500 + 500
+        pytest.param(10000, True, False, False, 9000, id="premium-15pct-at-10000"),
+        # 9999 * 10% = 999.9 -> 999 ; 9999 - 999 + 500
+        pytest.param(9999, True, False, False, 9500, id="floor-premium-10pct"),
+        # 101 * 5% = 5.05 -> 5 ; 101 - 5 + 1000
+        pytest.param(101, False, True, False, 1096, id="floor-coupon-5pct"),
+        # 14999 * 5% = 749.95 -> 749 ; 14999 - 749 + 1500
+        pytest.param(14999, False, True, True, 15750, id="coupon-express-below-free"),
+        pytest.param(14999, False, False, False, 15999, id="no-discount-standard"),
+        pytest.param(0, True, True, True, 500, id="zero-subtotal-premium"),
+    ])
+    def test_r4_order_total(subtotal, premium, coupon, express, expected):
+>       assert order_total(subtotal, premium, coupon, express) == expected
+E       assert 1106 == 1096
+E        +  where 1106 = order_total(101, False, True, False)
+
+tests\test_pricing.py:105: AssertionError
+_______________ test_r4_order_total[coupon-express-below-free] ________________
+
+subtotal = 14999, premium = False, coupon = True, express = True
+expected = 15750
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, express, expected", [
+        # 10000 - 1500 + 500
+        pytest.param(10000, True, False, False, 9000, id="premium-15pct-at-10000"),
+        # 9999 * 10% = 999.9 -> 999 ; 9999 - 999 + 500
+        pytest.param(9999, True, False, False, 9500, id="floor-premium-10pct"),
+        # 101 * 5% = 5.05 -> 5 ; 101 - 5 + 1000
+        pytest.param(101, False, True, False, 1096, id="floor-coupon-5pct"),
+        # 14999 * 5% = 749.95 -> 749 ; 14999 - 749 + 1500
+        pytest.param(14999, False, True, True, 15750, id="coupon-express-below-free"),
+        pytest.param(14999, False, False, False, 15999, id="no-discount-standard"),
+        pytest.param(0, True, True, True, 500, id="zero-subtotal-premium"),
+    ])
+    def test_r4_order_total(subtotal, premium, coupon, express, expected):
+>       assert order_total(subtotal, premium, coupon, express) == expected
+E       assert 17248 == 15750
+E        +  where 17248 = order_total(14999, False, True, True)
+
+tests\test_pricing.py:105: AssertionError
+____________ test_r4_shipping_based_on_original_subtotal[premium] _____________
+
+subtotal = 15000, premium = True, coupon = False, expected = 12750
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, expected", [
+        # 15000 - 2250 = 12750 (< 15000) but shipping stays free
+        pytest.param(15000, True, False, 12750, id="premium"),
+        # 15000 - 750 = 14250 (< 15000) but shipping stays free
+        pytest.param(15000, False, True, 14250, id="coupon"),
+    ])
+    def test_r4_shipping_based_on_original_subtotal(subtotal, premium, coupon, expected):
+>       assert order_total(subtotal, premium, coupon, True) == expected
+E       assert 17250 == 12750
+E        +  where 17250 = order_total(15000, True, False, True)
+
+tests\test_pricing.py:115: AssertionError
+_____________ test_r4_shipping_based_on_original_subtotal[coupon] _____________
+
+subtotal = 15000, premium = False, coupon = True, expected = 14250
+
+    @pytest.mark.parametrize("subtotal, premium, coupon, expected", [
+        # 15000 - 2250 = 12750 (< 15000) but shipping stays free
+        pytest.param(15000, True, False, 12750, id="premium"),
+        # 15000 - 750 = 14250 (< 15000) but shipping stays free
+        pytest.param(15000, False, True, 14250, id="coupon"),
+    ])
+    def test_r4_shipping_based_on_original_subtotal(subtotal, premium, coupon, expected):
+>       assert order_total(subtotal, premium, coupon, True) == expected
+E       assert 15750 == 14250
+E        +  where 15750 = order_total(15000, False, True, True)
+
+tests\test_pricing.py:115: AssertionError
+___________________ test_r4_premium_and_coupon_do_not_stack ___________________
+
+    def test_r4_premium_and_coupon_do_not_stack():
+        # 20000 - 15% (3000) + free shipping; a stacked 20% would give 16000
+>       assert order_total(20000, True, True, False) == 17000
+E       assert 23000 == 17000
+E        +  where 23000 = order_total(20000, True, True, False)
+
+tests\test_pricing.py:120: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_orders.py::test_r6_successful_order_updates_stock_total_and_status
+FAILED tests/test_orders.py::test_r6_total_uses_all_flags - assert 4650 == 4350
+FAILED tests/test_pricing.py::test_r4_order_total[premium-15pct-at-10000] - a...
+FAILED tests/test_pricing.py::test_r4_order_total[floor-premium-10pct] - asse...
+FAILED tests/test_pricing.py::test_r4_order_total[floor-coupon-5pct] - assert...
+FAILED tests/test_pricing.py::test_r4_order_total[coupon-express-below-free]
+FAILED tests/test_pricing.py::test_r4_shipping_based_on_original_subtotal[premium]
+FAILED tests/test_pricing.py::test_r4_shipping_based_on_original_subtotal[coupon]
+FAILED tests/test_pricing.py::test_r4_premium_and_coupon_do_not_stack - asser...
+9 failed, 60 passed in 0.17s
+
+
+### M12 bookstore/orders.py:12 'quantity <= 0' -> 'quantity < 0' | starter: survived
+..                                                                       [100%]
+2 passed in 0.01s
+
+
+### M12 bookstore/orders.py:12 'quantity <= 0' -> 'quantity < 0' | expanded: killed
+.....F...............................................................    [100%]
+================================== FAILURES ===================================
+_________ test_r5_invalid_order_raises_and_changes_nothing[BV-qty-0] __________
+
+shop = <bookstore.orders.Bookstore object at 0x0000023F9FED5A90>, sku = 'A'
+qty = 0, price = 100
+
+    @pytest.mark.parametrize("sku, qty, price", [
+        pytest.param('X', 1, 100, id="EP-unknown-sku"),
+        pytest.param('A', 0, 100, id="BV-qty-0"),
+        pytest.param('A', -1, 100, id="BV-qty-minus-1"),
+        pytest.param('A', 1, 0, id="BV-price-0"),
+        pytest.param('A', 1, -1, id="BV-price-minus-1"),
+        pytest.param('A', 6, 100, id="BV-stock-plus-1"),
+        pytest.param('Z', 1, 100, id="EP-zero-stock-item"),
+    ])
+    def test_r5_invalid_order_raises_and_changes_nothing(shop, sku, qty, price):
+        before = snapshot(shop)
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests\test_orders.py:60: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_orders.py::test_r5_invalid_order_raises_and_changes_nothing[BV-qty-0]
+1 failed, 68 passed in 0.14s
+
+
+### M13 bookstore/orders.py:12 'unit_price <= 0' -> 'unit_price < 0' | starter: survived
+..                                                                       [100%]
+2 passed in 0.01s
+
+
+### M13 bookstore/orders.py:12 'unit_price <= 0' -> 'unit_price < 0' | expanded: killed
+.......F.............................................................    [100%]
+================================== FAILURES ===================================
+________ test_r5_invalid_order_raises_and_changes_nothing[BV-price-0] _________
+
+shop = <bookstore.orders.Bookstore object at 0x00000171EFD5AFF0>, sku = 'A'
+qty = 1, price = 0
+
+    @pytest.mark.parametrize("sku, qty, price", [
+        pytest.param('X', 1, 100, id="EP-unknown-sku"),
+        pytest.param('A', 0, 100, id="BV-qty-0"),
+        pytest.param('A', -1, 100, id="BV-qty-minus-1"),
+        pytest.param('A', 1, 0, id="BV-price-0"),
+        pytest.param('A', 1, -1, id="BV-price-minus-1"),
+        pytest.param('A', 6, 100, id="BV-stock-plus-1"),
+        pytest.param('Z', 1, 100, id="EP-zero-stock-item"),
+    ])
+    def test_r5_invalid_order_raises_and_changes_nothing(shop, sku, qty, price):
+        before = snapshot(shop)
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests\test_orders.py:60: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_orders.py::test_r5_invalid_order_raises_and_changes_nothing[BV-price-0]
+1 failed, 68 passed in 0.14s
+
+
+### M14 bookstore/orders.py:14 'quantity > self.stock[sku]' -> 'quantity >= self.stock[sku]' | starter: survived
+..                                                                       [100%]
+2 passed in 0.01s
+
+
+### M14 bookstore/orders.py:14 'quantity > self.stock[sku]' -> 'quantity >= self.stock[sku]' | expanded: killed
+..F............F.....................................................    [100%]
+================================== FAILURES ===================================
+______________ test_r5_valid_quantities_accepted[BV-exact-stock] ______________
+
+shop = <bookstore.orders.Bookstore object at 0x000001DA52CF87D0>, qty = 5
+
+    @pytest.mark.parametrize("qty", [
+        pytest.param(1, id="BV-qty-1"),
+        pytest.param(4, id="BV-stock-minus-1"),
+        pytest.param(5, id="BV-exact-stock"),
+    ])
+    def test_r5_valid_quantities_accepted(shop, qty):
+>       shop.place('O1', 'A', qty, 100)
+
+tests\test_orders.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <bookstore.orders.Bookstore object at 0x000001DA52CF87D0>
+order_id = 'O1', sku = 'A', quantity = 5, unit_price = 100, premium = False
+coupon = False, express = False
+
+    def place(self, order_id, sku, quantity, unit_price, premium=False,
+              coupon=False, express=False):
+        if order_id in self.orders:
+            raise ValueError('duplicate order')
+        if sku not in self.stock or quantity <= 0 or unit_price <= 0:
+            raise ValueError('invalid order')
+        if quantity >= self.stock[sku]:
+>           raise ValueError('insufficient stock')
+E           ValueError: insufficient stock
+
+bookstore\orders.py:15: ValueError
+___________________ test_r6_successive_orders_consume_stock ___________________
+
+shop = <bookstore.orders.Bookstore object at 0x000001DA54634320>
+
+    def test_r6_successive_orders_consume_stock(shop):
+        shop.place('O1', 'A', 3, 100)
+>       shop.place('O2', 'A', 2, 100)   # exactly the remaining stock
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_orders.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <bookstore.orders.Bookstore object at 0x000001DA54634320>
+order_id = 'O2', sku = 'A', quantity = 2, unit_price = 100, premium = False
+coupon = False, express = False
+
+    def place(self, order_id, sku, quantity, unit_price, premium=False,
+              coupon=False, express=False):
+        if order_id in self.orders:
+            raise ValueError('duplicate order')
+        if sku not in self.stock or quantity <= 0 or unit_price <= 0:
+            raise ValueError('invalid order')
+        if quantity >= self.stock[sku]:
+>           raise ValueError('insufficient stock')
+E           ValueError: insufficient stock
+
+bookstore\orders.py:15: ValueError
+=========================== short test summary info ===========================
+FAILED tests/test_orders.py::test_r5_valid_quantities_accepted[BV-exact-stock]
+FAILED tests/test_orders.py::test_r6_successive_orders_consume_stock - ValueE...
+2 failed, 67 passed in 0.15s
+
+
+### M15 bookstore/orders.py:17 'self.stock[sku] -= quantity' -> 'self.stock[sku] += quantity' | starter: killed
+.F                                                                       [100%]
+================================== FAILURES ===================================
+__________________________ test_order_reduces_stock ___________________________
+
+>   ???
+E   assert 7 == 3
+
+C:\Users\s_com\OneDrive\Masaüstü\bookstore_project\tests\test_starter.py:12: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_starter.py::test_order_reduces_stock - assert 7 == 3
+1 failed, 1 passed in 0.07s
+
+
+### M15 bookstore/orders.py:17 'self.stock[sku] -= quantity' -> 'self.stock[sku] += quantity' | expanded: killed
+FFF..........F.F.FF....F............................................F    [100%]
+================================== FAILURES ===================================
+_________________ test_r5_valid_quantities_accepted[BV-qty-1] _________________
+
+shop = <bookstore.orders.Bookstore object at 0x00000225D0039400>, qty = 1
+
+    @pytest.mark.parametrize("qty", [
+        pytest.param(1, id="BV-qty-1"),
+        pytest.param(4, id="BV-stock-minus-1"),
+        pytest.param(5, id="BV-exact-stock"),
+    ])
+    def test_r5_valid_quantities_accepted(shop, qty):
+        shop.place('O1', 'A', qty, 100)
+>       assert shop.stock['A'] == 5 - qty
+E       assert 6 == (5 - 1)
+
+tests\test_orders.py:38: AssertionError
+_____________ test_r5_valid_quantities_accepted[BV-stock-minus-1] _____________
+
+shop = <bookstore.orders.Bookstore object at 0x00000225D19C3B30>, qty = 4
+
+    @pytest.mark.parametrize("qty", [
+        pytest.param(1, id="BV-qty-1"),
+        pytest.param(4, id="BV-stock-minus-1"),
+        pytest.param(5, id="BV-exact-stock"),
+    ])
+    def test_r5_valid_quantities_accepted(shop, qty):
+        shop.place('O1', 'A', qty, 100)
+>       assert shop.stock['A'] == 5 - qty
+E       assert 9 == (5 - 4)
+
+tests\test_orders.py:38: AssertionError
+______________ test_r5_valid_quantities_accepted[BV-exact-stock] ______________
+
+shop = <bookstore.orders.Bookstore object at 0x00000225D00963C0>, qty = 5
+
+    @pytest.mark.parametrize("qty", [
+        pytest.param(1, id="BV-qty-1"),
+        pytest.param(4, id="BV-stock-minus-1"),
+        pytest.param(5, id="BV-exact-stock"),
+    ])
+    def test_r5_valid_quantities_accepted(shop, qty):
+        shop.place('O1', 'A', qty, 100)
+>       assert shop.stock['A'] == 5 - qty
+E       assert 10 == (5 - 5)
+
+tests\test_orders.py:38: AssertionError
+___________ test_r6_successful_order_updates_stock_total_and_status ___________
+
+shop = <bookstore.orders.Bookstore object at 0x00000225D19D41A0>
+
+    def test_r6_successful_order_updates_stock_total_and_status(shop):
+        # subtotal 2 * 5000 = 10000, premium -> 15% discount, 500 shipping
+        total = shop.place('O1', 'A', 2, 5000, premium=True)
+        assert total == 9000
+>       assert shop.stock == {'A': 3, 'B': 10, 'Z': 0}
+E       AssertionError: assert {'A': 7, 'B': 10, 'Z': 0} == {'A': 3, 'B': 10, 'Z': 0}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'A': 7} != {'A': 3}
+E         Use -v to get more diff
+
+tests\test_orders.py:87: AssertionError
+___________________ test_r6_successive_orders_consume_stock ___________________
+
+shop = <bookstore.orders.Bookstore object at 0x00000225D19D75F0>
+
+    def test_r6_successive_orders_consume_stock(shop):
+        shop.place('O1', 'A', 3, 100)
+        shop.place('O2', 'A', 2, 100)   # exactly the remaining stock
+>       assert shop.stock['A'] == 0
+E       assert 10 == 0
+
+tests\test_orders.py:102: AssertionError
+________________________ test_r7_st2_ship_placed_order ________________________
+
+shop = <bookstore.orders.Bookstore object at 0x00000225D19D7DA0>
+
+    def test_r7_st2_ship_placed_order(shop):
+        shop.place('O1', 'A', 2, 100)
+        shop.ship('O1')
+        assert shop.orders['O1']['status'] == 'SHIPPED'
+>       assert shop.stock['A'] == 3
+E       assert 7 == 3
+
+tests\test_orders.py:119: AssertionError
+_______________ test_r7_st3_cancel_placed_order_restores_stock ________________
+
+shop = <bookstore.orders.Bookstore object at 0x00000225D19D48F0>
+
+    def test_r7_st3_cancel_placed_order_restores_stock(shop):
+        shop.place('O1', 'A', 2, 100)
+        shop.cancel('O1')
+        assert shop.orders['O1']['status'] == 'CANCELLED'
+>       assert shop.stock['A'] == 5
+E       assert 9 == 5
+
+tests\test_orders.py:126: AssertionError
+_____________________ test_r8_stock_restored_exactly_once _____________________
+
+shop = <bookstore.orders.Bookstore object at 0x00000225D19D55E0>
+
+    def test_r8_stock_restored_exactly_once(shop):
+        shop.place('O1', 'A', 2, 100)
+        shop.cancel('O1')
+        with pytest.raises(ValueError):
+            shop.cancel('O1')
+>       assert shop.stock['A'] == 5
+E       assert 9 == 5
+
+tests\test_orders.py:150: AssertionError
+__________________________ test_order_reduces_stock ___________________________
+
+>   ???
+E   assert 7 == 3
+
+C:\Users\s_com\OneDrive\Masaüstü\bookstore_project\tests\test_starter.py:12: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_orders.py::test_r5_valid_quantities_accepted[BV-qty-1] - as...
+FAILED tests/test_orders.py::test_r5_valid_quantities_accepted[BV-stock-minus-1]
+FAILED tests/test_orders.py::test_r5_valid_quantities_accepted[BV-exact-stock]
+FAILED tests/test_orders.py::test_r6_successful_order_updates_stock_total_and_status
+FAILED tests/test_orders.py::test_r6_successive_orders_consume_stock - assert...
+FAILED tests/test_orders.py::test_r7_st2_ship_placed_order - assert 7 == 3
+FAILED tests/test_orders.py::test_r7_st3_cancel_placed_order_restores_stock
+FAILED tests/test_orders.py::test_r8_stock_restored_exactly_once - assert 9 == 5
+FAILED tests/test_starter.py::test_order_reduces_stock - assert 7 == 3
+9 failed, 60 passed in 0.17s
+
+
+### M16 bookstore/orders.py:24 'order['status'] != 'PLACED'' -> 'order['status'] == 'CANCELLED'' | starter: survived
+..                                                                       [100%]
+2 passed in 0.01s
+
+
+### M16 bookstore/orders.py:24 'order['status'] != 'PLACED'' -> 'order['status'] == 'CANCELLED'' | expanded: killed
+...................F.................................................    [100%]
+================================== FAILURES ===================================
+________ test_r8_terminal_states_reject_transitions[ST4-shipped-ship] _________
+
+shop = <bookstore.orders.Bookstore object at 0x00000167BFA85700>, first = 'ship'
+second = 'ship'
+
+    @pytest.mark.parametrize("first, second", [
+        pytest.param('ship', 'ship', id="ST4-shipped-ship"),
+        pytest.param('ship', 'cancel', id="ST5-shipped-cancel"),
+        pytest.param('cancel', 'ship', id="ST6-cancelled-ship"),
+        pytest.param('cancel', 'cancel', id="ST7-cancelled-cancel"),
+    ])
+    def test_r8_terminal_states_reject_transitions(shop, first, second):
+        shop.place('O1', 'A', 2, 100)
+        getattr(shop, first)('O1')
+        before = snapshot(shop)
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests\test_orders.py:140: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_orders.py::test_r8_terminal_states_reject_transitions[ST4-shipped-ship]
+1 failed, 68 passed in 0.14s
+
+
+### M17 bookstore/orders.py:30 'order['status'] != 'PLACED'' -> 'order['status'] == 'CANCELLED'' | starter: survived
+..                                                                       [100%]
+2 passed in 0.01s
+
+
+### M17 bookstore/orders.py:30 'order['status'] != 'PLACED'' -> 'order['status'] == 'CANCELLED'' | expanded: killed
+....................F................................................    [100%]
+================================== FAILURES ===================================
+_______ test_r8_terminal_states_reject_transitions[ST5-shipped-cancel] ________
+
+shop = <bookstore.orders.Bookstore object at 0x000001DB17D25700>, first = 'ship'
+second = 'cancel'
+
+    @pytest.mark.parametrize("first, second", [
+        pytest.param('ship', 'ship', id="ST4-shipped-ship"),
+        pytest.param('ship', 'cancel', id="ST5-shipped-cancel"),
+        pytest.param('cancel', 'ship', id="ST6-cancelled-ship"),
+        pytest.param('cancel', 'cancel', id="ST7-cancelled-cancel"),
+    ])
+    def test_r8_terminal_states_reject_transitions(shop, first, second):
+        shop.place('O1', 'A', 2, 100)
+        getattr(shop, first)('O1')
+        before = snapshot(shop)
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests\test_orders.py:140: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_orders.py::test_r8_terminal_states_reject_transitions[ST5-shipped-cancel]
+1 failed, 68 passed in 0.14s
+
+
+### M18 bookstore/orders.py:32 '+= order['quantity']' -> '-= order['quantity']' | starter: survived
+..                                                                       [100%]
+2 passed in 0.01s
+
+
+### M18 bookstore/orders.py:32 '+= order['quantity']' -> '-= order['quantity']' | expanded: killed
+..................F....F.............................................    [100%]
+================================== FAILURES ===================================
+_______________ test_r7_st3_cancel_placed_order_restores_stock ________________
+
+shop = <bookstore.orders.Bookstore object at 0x00000255191457F0>
+
+    def test_r7_st3_cancel_placed_order_restores_stock(shop):
+        shop.place('O1', 'A', 2, 100)
+        shop.cancel('O1')
+        assert shop.orders['O1']['status'] == 'CANCELLED'
+>       assert shop.stock['A'] == 5
+E       assert 1 == 5
+
+tests\test_orders.py:126: AssertionError
+_____________________ test_r8_stock_restored_exactly_once _____________________
+
+shop = <bookstore.orders.Bookstore object at 0x0000025519146930>
+
+    def test_r8_stock_restored_exactly_once(shop):
+        shop.place('O1', 'A', 2, 100)
+        shop.cancel('O1')
+        with pytest.raises(ValueError):
+            shop.cancel('O1')
+>       assert shop.stock['A'] == 5
+E       assert 1 == 5
+
+tests\test_orders.py:150: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_orders.py::test_r7_st3_cancel_placed_order_restores_stock
+FAILED tests/test_orders.py::test_r8_stock_restored_exactly_once - assert 1 == 5
+2 failed, 67 passed in 0.14s
+
