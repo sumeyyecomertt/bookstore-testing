@@ -1,0 +1,25 @@
+....................F................................................    [100%]
+================================== FAILURES ===================================
+_______ test_r8_terminal_states_reject_transitions[ST5-shipped-cancel] ________
+
+shop = <bookstore.orders.Bookstore object at 0x0000012FEE6C5D00>, first = 'ship'
+second = 'cancel'
+
+    @pytest.mark.parametrize("first, second", [
+        pytest.param('ship', 'ship', id="ST4-shipped-ship"),
+        pytest.param('ship', 'cancel', id="ST5-shipped-cancel"),
+        pytest.param('cancel', 'ship', id="ST6-cancelled-ship"),
+        pytest.param('cancel', 'cancel', id="ST7-cancelled-cancel"),
+    ])
+    def test_r8_terminal_states_reject_transitions(shop, first, second):
+        shop.place('O1', 'A', 2, 100)
+        getattr(shop, first)('O1')
+        before = snapshot(shop)
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests\test_orders.py:140: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_orders.py::test_r8_terminal_states_reject_transitions[ST5-shipped-cancel]
+1 failed, 68 passed in 0.15s
