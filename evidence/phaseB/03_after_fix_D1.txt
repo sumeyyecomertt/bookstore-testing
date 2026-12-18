@@ -1,0 +1,84 @@
+..F............F....F................................................    [100%]
+================================== FAILURES ===================================
+______________ test_r5_valid_quantities_accepted[BV-exact-stock] ______________
+
+shop = <bookstore.orders.Bookstore object at 0x000002468CAFD910>, qty = 5
+
+    @pytest.mark.parametrize("qty", [
+        pytest.param(1, id="BV-qty-1"),
+        pytest.param(4, id="BV-stock-minus-1"),
+        pytest.param(5, id="BV-exact-stock"),
+    ])
+    def test_r5_valid_quantities_accepted(shop, qty):
+>       shop.place('O1', 'A', qty, 100)
+
+tests\test_orders.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <bookstore.orders.Bookstore object at 0x000002468CAFD910>
+order_id = 'O1', sku = 'A', quantity = 5, unit_price = 100, premium = False
+coupon = False, express = False
+
+    def place(self, order_id, sku, quantity, unit_price, premium=False,
+              coupon=False, express=False):
+        if order_id in self.orders:
+            raise ValueError('duplicate order')
+        if sku not in self.stock or quantity <= 0 or unit_price <= 0:
+            raise ValueError('invalid order')
+        if quantity >= self.stock[sku]:
+>           raise ValueError('insufficient stock')
+E           ValueError: insufficient stock
+
+bookstore\orders.py:15: ValueError
+___________________ test_r6_successive_orders_consume_stock ___________________
+
+shop = <bookstore.orders.Bookstore object at 0x000002468E3C7140>
+
+    def test_r6_successive_orders_consume_stock(shop):
+        shop.place('O1', 'A', 3, 100)
+>       shop.place('O2', 'A', 2, 100)   # exactly the remaining stock
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_orders.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <bookstore.orders.Bookstore object at 0x000002468E3C7140>
+order_id = 'O2', sku = 'A', quantity = 2, unit_price = 100, premium = False
+coupon = False, express = False
+
+    def place(self, order_id, sku, quantity, unit_price, premium=False,
+              coupon=False, express=False):
+        if order_id in self.orders:
+            raise ValueError('duplicate order')
+        if sku not in self.stock or quantity <= 0 or unit_price <= 0:
+            raise ValueError('invalid order')
+        if quantity >= self.stock[sku]:
+>           raise ValueError('insufficient stock')
+E           ValueError: insufficient stock
+
+bookstore\orders.py:15: ValueError
+_______ test_r8_terminal_states_reject_transitions[ST5-shipped-cancel] ________
+
+shop = <bookstore.orders.Bookstore object at 0x000002468E3C5100>, first = 'ship'
+second = 'cancel'
+
+    @pytest.mark.parametrize("first, second", [
+        pytest.param('ship', 'ship', id="ST4-shipped-ship"),
+        pytest.param('ship', 'cancel', id="ST5-shipped-cancel"),
+        pytest.param('cancel', 'ship', id="ST6-cancelled-ship"),
+        pytest.param('cancel', 'cancel', id="ST7-cancelled-cancel"),
+    ])
+    def test_r8_terminal_states_reject_transitions(shop, first, second):
+        shop.place('O1', 'A', 2, 100)
+        getattr(shop, first)('O1')
+        before = snapshot(shop)
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests\test_orders.py:140: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_orders.py::test_r5_valid_quantities_accepted[BV-exact-stock]
+FAILED tests/test_orders.py::test_r6_successive_orders_consume_stock - ValueE...
+FAILED tests/test_orders.py::test_r8_terminal_states_reject_transitions[ST5-shipped-cancel]
+3 failed, 66 passed in 0.17s
