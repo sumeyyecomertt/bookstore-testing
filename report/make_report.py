@@ -97,11 +97,21 @@ T(["Field", "Value"], [
 
 H("Contribution statement")
 T(["Member", "Student ID", "Contribution"], [
-    ["Sema EROL", "2503015001", "[FILL IN: tasks]"],
-    ["Saliha Sümeyye CÖMERT", "220316006", "[FILL IN: tasks]"],
-    ["Elif ÖZKANAT", "220315023", "[FILL IN: tasks]"],
+    ["Sema EROL", "2503015001",
+     "Phase A test design: equivalence partitions and boundary values, complete and reduced decision "
+     "tables for discount and shipping, state-transition table; implementation of tests/test_pricing.py "
+     "and tests/test_orders.py; traceability matrix (sections 3-4)."],
+    ["Saliha Sümeyye CÖMERT", "220316006",
+     "Environment setup and baseline measurement; GitHub repository and tag baseline-original; "
+     "CI workflow inspection, recording of the successful, fault-injection and restored runs; "
+     "flaky/order-dependent test demonstration and repair (sections 1, 8, 9)."],
+    ["Elif ÖZKANAT", "220315023",
+     "Phase B: running the expanded suite on the original code, defect reports D1-D3 and their separate "
+     "fix commits; statement/branch coverage measurement and interpretation; mutation experiment and "
+     "analysis (sections 5-7)."],
 ], widths=[4.5, 3, 9])
-P("All members reviewed the test designs, tests and results and can explain them.")
+P("The report introduction and conclusion were written jointly. All members reviewed every test design, "
+  "test and result and can explain them.")
 
 # ------------------------------------------------------------------ 1
 H("1. Setup and baseline")
