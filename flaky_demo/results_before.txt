@@ -1,0 +1,14 @@
+Target: flaky_demo/before
+
+run  1  seed= 1  FAIL  order: test_place_reduces_stock -> test_initial_stock_is_three
+run  2  seed= 2  FAIL  order: test_place_reduces_stock -> test_initial_stock_is_three
+run  3  seed= 3  FAIL  order: test_place_reduces_stock -> test_initial_stock_is_three
+run  4  seed= 4  FAIL  order: test_place_reduces_stock -> test_initial_stock_is_three
+run  5  seed= 5  PASS  order: test_initial_stock_is_three -> test_place_reduces_stock
+run  6  seed= 6  FAIL  order: test_place_reduces_stock -> test_initial_stock_is_three
+run  7  seed= 7  PASS  order: test_initial_stock_is_three -> test_place_reduces_stock
+run  8  seed= 8  FAIL  order: test_place_reduces_stock -> test_initial_stock_is_three
+run  9  seed= 9  PASS  order: test_initial_stock_is_three -> test_place_reduces_stock
+run 10  seed=10  FAIL  order: test_place_reduces_stock -> test_initial_stock_is_three
+
+Result: 3/10 runs passed
