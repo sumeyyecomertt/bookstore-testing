@@ -42,8 +42,8 @@ MUTANTS = [
     ("M13", "bookstore/orders.py", 12, "unit_price <= 0", "unit_price < 0", "relational"),
     ("M14", "bookstore/orders.py", 14, "quantity > self.stock[sku]", "quantity >= self.stock[sku]", "relational"),
     ("M15", "bookstore/orders.py", 17, "self.stock[sku] -= quantity", "self.stock[sku] += quantity", "arithmetic"),
-    ("M16", "bookstore/orders.py", 24, "order['status'] != 'PLACED'", "order['status'] == 'CANCELLED'", "relational+constant"),
-    ("M17", "bookstore/orders.py", 30, "order['status'] != 'PLACED'", "order['status'] == 'CANCELLED'", "relational+constant"),
+    ("M16", "bookstore/orders.py", 24, "'PLACED'", "'SHIPPED'", "constant"),
+    ("M17", "bookstore/orders.py", 30, "!=", "==", "relational"),
     ("M18", "bookstore/orders.py", 32, "+= order['quantity']", "-= order['quantity']", "arithmetic"),
 ]
 
