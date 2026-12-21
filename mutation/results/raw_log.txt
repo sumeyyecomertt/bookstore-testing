@@ -1,6 +1,6 @@
 ### BASELINE starter: survived
 ..                                                                       [100%]
-2 passed in 0.03s
+2 passed in 0.05s
 
 
 ### BASELINE expanded: survived
@@ -10,7 +10,7 @@
 
 ### M01 bookstore/pricing.py:2 'subtotal < 0' -> 'subtotal <= 0' | starter: survived
 ..                                                                       [100%]
-2 passed in 0.02s
+2 passed in 0.03s
 
 
 ### M01 bookstore/pricing.py:2 'subtotal < 0' -> 'subtotal <= 0' | expanded: killed
@@ -99,7 +99,7 @@ bookstore\pricing.py:3: ValueError
 FAILED tests/test_pricing.py::test_r1_zero_subtotal_is_valid - ValueError: ne...
 FAILED tests/test_pricing.py::test_r2_premium_discount_threshold_boundaries[BV-0]
 FAILED tests/test_pricing.py::test_r4_order_total[zero-subtotal-premium] - Va...
-3 failed, 66 passed in 0.18s
+3 failed, 66 passed in 0.13s
 
 
 ### M02 bookstore/pricing.py:4 'subtotal >= 10000' -> 'subtotal > 10000' | starter: survived
@@ -112,7 +112,7 @@ FAILED tests/test_pricing.py::test_r4_order_total[zero-subtotal-premium] - Va...
 ================================== FAILURES ===================================
 ___________ test_r6_successful_order_updates_stock_total_and_status ___________
 
-shop = <bookstore.orders.Bookstore object at 0x000001ED0C124830>
+shop = <bookstore.orders.Bookstore object at 0x000001357D738530>
 
     def test_r6_successful_order_updates_stock_total_and_status(shop):
         # subtotal 2 * 5000 = 10000, premium -> 15% discount, 500 shipping
@@ -207,12 +207,12 @@ FAILED tests/test_pricing.py::test_r2_discount_decision_table[DT-D1 T,T,T] - ...
 FAILED tests/test_pricing.py::test_r2_discount_decision_table[DT-D2 T,T,F] - ...
 FAILED tests/test_pricing.py::test_r2_premium_discount_threshold_boundaries[BV-10000]
 FAILED tests/test_pricing.py::test_r4_order_total[premium-15pct-at-10000] - a...
-5 failed, 64 passed in 0.18s
+5 failed, 64 passed in 0.13s
 
 
 ### M03 bookstore/pricing.py:4 'premium and subtotal' -> 'premium or subtotal' | starter: survived
 ..                                                                       [100%]
-2 passed in 0.02s
+2 passed in 0.03s
 
 
 ### M03 bookstore/pricing.py:4 'premium and subtotal' -> 'premium or subtotal' | expanded: killed
@@ -438,12 +438,12 @@ FAILED tests/test_pricing.py::test_r4_order_total[floor-premium-10pct] - asse...
 FAILED tests/test_pricing.py::test_r4_order_total[coupon-express-below-free]
 FAILED tests/test_pricing.py::test_r4_order_total[no-discount-standard] - ass...
 FAILED tests/test_pricing.py::test_r4_shipping_based_on_original_subtotal[coupon]
-11 failed, 58 passed in 0.23s
+11 failed, 58 passed in 0.14s
 
 
 ### M04 bookstore/pricing.py:5 'return 15' -> 'return 10' | starter: survived
 ..                                                                       [100%]
-2 passed in 0.02s
+2 passed in 0.03s
 
 
 ### M04 bookstore/pricing.py:5 'return 15' -> 'return 10' | expanded: killed
@@ -451,7 +451,7 @@ FAILED tests/test_pricing.py::test_r4_shipping_based_on_original_subtotal[coupon
 ================================== FAILURES ===================================
 ___________ test_r6_successful_order_updates_stock_total_and_status ___________
 
-shop = <bookstore.orders.Bookstore object at 0x0000023169154830>
+shop = <bookstore.orders.Bookstore object at 0x00000219A2AFB1D0>
 
     def test_r6_successful_order_updates_stock_total_and_status(shop):
         # subtotal 2 * 5000 = 10000, premium -> 15% discount, 500 shipping
@@ -609,7 +609,7 @@ FAILED tests/test_pricing.py::test_r2_premium_discount_threshold_boundaries[EP-l
 FAILED tests/test_pricing.py::test_r4_order_total[premium-15pct-at-10000] - a...
 FAILED tests/test_pricing.py::test_r4_shipping_based_on_original_subtotal[premium]
 FAILED tests/test_pricing.py::test_r4_premium_and_coupon_do_not_stack - asser...
-9 failed, 60 passed in 0.23s
+9 failed, 60 passed in 0.14s
 
 
 ### M05 bookstore/pricing.py:8 'if coupon:' -> 'if not coupon:' | starter: survived
@@ -622,7 +622,7 @@ FAILED tests/test_pricing.py::test_r4_premium_and_coupon_do_not_stack - asser...
 ================================== FAILURES ===================================
 ________________________ test_r6_total_uses_all_flags _________________________
 
-shop = <bookstore.orders.Bookstore object at 0x00000221C38F5300>
+shop = <bookstore.orders.Bookstore object at 0x000001F617CFB170>
 
     def test_r6_total_uses_all_flags(shop):
         # subtotal 3 * 1000 = 3000, coupon 5% = 150, express 1500
@@ -816,7 +816,7 @@ FAILED tests/test_pricing.py::test_r4_order_total[floor-coupon-5pct] - assert...
 FAILED tests/test_pricing.py::test_r4_order_total[coupon-express-below-free]
 FAILED tests/test_pricing.py::test_r4_order_total[no-discount-standard] - ass...
 FAILED tests/test_pricing.py::test_r4_shipping_based_on_original_subtotal[coupon]
-10 failed, 59 passed in 0.22s
+10 failed, 59 passed in 0.14s
 
 
 ### M06 bookstore/pricing.py:16 'subtotal >= 15000' -> 'subtotal > 15000' | starter: survived
@@ -963,22 +963,22 @@ FAILED tests/test_pricing.py::test_r3_shipping_decision_table[DT-S4 T,F,F] - ...
 FAILED tests/test_pricing.py::test_r3_shipping_threshold_boundaries[BV-15000]
 FAILED tests/test_pricing.py::test_r4_shipping_based_on_original_subtotal[premium]
 FAILED tests/test_pricing.py::test_r4_shipping_based_on_original_subtotal[coupon]
-7 failed, 62 passed in 0.19s
+7 failed, 62 passed in 0.14s
 
 
 ### M07 bookstore/pricing.py:16 'subtotal >= 15000' -> 'subtotal > 14999' | starter: survived
 ..                                                                       [100%]
-2 passed in 0.03s
+2 passed in 0.02s
 
 
 ### M07 bookstore/pricing.py:16 'subtotal >= 15000' -> 'subtotal > 14999' | expanded: survived
 .....................................................................    [100%]
-69 passed in 0.07s
+69 passed in 0.06s
 
 
 ### M08 bookstore/pricing.py:19 'return 500' -> 'return 1000' | starter: survived
 ..                                                                       [100%]
-2 passed in 0.02s
+2 passed in 0.03s
 
 
 ### M08 bookstore/pricing.py:19 'return 500' -> 'return 1000' | expanded: killed
@@ -986,7 +986,7 @@ FAILED tests/test_pricing.py::test_r4_shipping_based_on_original_subtotal[coupon
 ================================== FAILURES ===================================
 ___________ test_r6_successful_order_updates_stock_total_and_status ___________
 
-shop = <bookstore.orders.Bookstore object at 0x0000026E2D1F4830>
+shop = <bookstore.orders.Bookstore object at 0x00000230EDA2AF90>
 
     def test_r6_successful_order_updates_stock_total_and_status(shop):
         # subtotal 2 * 5000 = 10000, premium -> 15% discount, 500 shipping
@@ -1110,12 +1110,12 @@ FAILED tests/test_pricing.py::test_r3_shipping_decision_table[DT-S6 F,T,F] - ...
 FAILED tests/test_pricing.py::test_r4_order_total[premium-15pct-at-10000] - a...
 FAILED tests/test_pricing.py::test_r4_order_total[floor-premium-10pct] - asse...
 FAILED tests/test_pricing.py::test_r4_order_total[zero-subtotal-premium] - as...
-6 failed, 63 passed in 0.19s
+6 failed, 63 passed in 0.13s
 
 
 ### M09 bookstore/pricing.py:21 'return 1500' -> 'return 1000' | starter: survived
 ..                                                                       [100%]
-2 passed in 0.02s
+2 passed in 0.03s
 
 
 ### M09 bookstore/pricing.py:21 'return 1500' -> 'return 1000' | expanded: killed
@@ -1123,7 +1123,7 @@ FAILED tests/test_pricing.py::test_r4_order_total[zero-subtotal-premium] - as...
 ================================== FAILURES ===================================
 ________________________ test_r6_total_uses_all_flags _________________________
 
-shop = <bookstore.orders.Bookstore object at 0x000002649B025300>
+shop = <bookstore.orders.Bookstore object at 0x0000023E6DF9C1D0>
 
     def test_r6_total_uses_all_flags(shop):
         # subtotal 3 * 1000 = 3000, coupon 5% = 150, express 1500
@@ -1213,12 +1213,12 @@ FAILED tests/test_pricing.py::test_r3_shipping_decision_table[DT-S7 F,F,T] - ...
 FAILED tests/test_pricing.py::test_r3_shipping_threshold_boundaries[BV-0] - a...
 FAILED tests/test_pricing.py::test_r3_shipping_threshold_boundaries[BV-14999]
 FAILED tests/test_pricing.py::test_r4_order_total[coupon-express-below-free]
-5 failed, 64 passed in 0.18s
+5 failed, 64 passed in 0.13s
 
 
 ### M10 bookstore/pricing.py:26 '// 100' -> '/ 100' | starter: survived
 ..                                                                       [100%]
-2 passed in 0.02s
+2 passed in 0.03s
 
 
 ### M10 bookstore/pricing.py:26 '// 100' -> '/ 100' | expanded: killed
@@ -1296,7 +1296,7 @@ tests\test_pricing.py:105: AssertionError
 FAILED tests/test_pricing.py::test_r4_order_total[floor-premium-10pct] - asse...
 FAILED tests/test_pricing.py::test_r4_order_total[floor-coupon-5pct] - assert...
 FAILED tests/test_pricing.py::test_r4_order_total[coupon-express-below-free]
-3 failed, 66 passed in 0.19s
+3 failed, 66 passed in 0.13s
 
 
 ### M11 bookstore/pricing.py:27 'subtotal - discount' -> 'subtotal + discount' | starter: survived
@@ -1309,7 +1309,7 @@ FAILED tests/test_pricing.py::test_r4_order_total[coupon-express-below-free]
 ================================== FAILURES ===================================
 ___________ test_r6_successful_order_updates_stock_total_and_status ___________
 
-shop = <bookstore.orders.Bookstore object at 0x000002D9DA674830>
+shop = <bookstore.orders.Bookstore object at 0x000001EC91808560>
 
     def test_r6_successful_order_updates_stock_total_and_status(shop):
         # subtotal 2 * 5000 = 10000, premium -> 15% discount, 500 shipping
@@ -1320,7 +1320,7 @@ E       assert 12000 == 9000
 tests\test_orders.py:86: AssertionError
 ________________________ test_r6_total_uses_all_flags _________________________
 
-shop = <bookstore.orders.Bookstore object at 0x000002D9DA687E10>
+shop = <bookstore.orders.Bookstore object at 0x000001EC91809BE0>
 
     def test_r6_total_uses_all_flags(shop):
         # subtotal 3 * 1000 = 3000, coupon 5% = 150, express 1500
@@ -1471,7 +1471,7 @@ FAILED tests/test_pricing.py::test_r4_order_total[coupon-express-below-free]
 FAILED tests/test_pricing.py::test_r4_shipping_based_on_original_subtotal[premium]
 FAILED tests/test_pricing.py::test_r4_shipping_based_on_original_subtotal[coupon]
 FAILED tests/test_pricing.py::test_r4_premium_and_coupon_do_not_stack - asser...
-9 failed, 60 passed in 0.20s
+9 failed, 60 passed in 0.14s
 
 
 ### M12 bookstore/orders.py:12 'quantity <= 0' -> 'quantity < 0' | starter: survived
@@ -1484,7 +1484,7 @@ FAILED tests/test_pricing.py::test_r4_premium_and_coupon_do_not_stack - asser...
 ================================== FAILURES ===================================
 _________ test_r5_invalid_order_raises_and_changes_nothing[BV-qty-0] __________
 
-shop = <bookstore.orders.Bookstore object at 0x000002E754869370>, sku = 'A'
+shop = <bookstore.orders.Bookstore object at 0x0000022EA26C7470>, sku = 'A'
 qty = 0, price = 100
 
     @pytest.mark.parametrize("sku, qty, price", [
@@ -1505,7 +1505,7 @@ E       Failed: DID NOT RAISE <class 'ValueError'>
 tests\test_orders.py:60: Failed
 =========================== short test summary info ===========================
 FAILED tests/test_orders.py::test_r5_invalid_order_raises_and_changes_nothing[BV-qty-0]
-1 failed, 68 passed in 0.17s
+1 failed, 68 passed in 0.12s
 
 
 ### M13 bookstore/orders.py:12 'unit_price <= 0' -> 'unit_price < 0' | starter: survived
@@ -1518,7 +1518,7 @@ FAILED tests/test_orders.py::test_r5_invalid_order_raises_and_changes_nothing[BV
 ================================== FAILURES ===================================
 ________ test_r5_invalid_order_raises_and_changes_nothing[BV-price-0] _________
 
-shop = <bookstore.orders.Bookstore object at 0x000001F4E1DA6580>, sku = 'A'
+shop = <bookstore.orders.Bookstore object at 0x0000019610ED8080>, sku = 'A'
 qty = 1, price = 0
 
     @pytest.mark.parametrize("sku, qty, price", [
@@ -1539,7 +1539,7 @@ E       Failed: DID NOT RAISE <class 'ValueError'>
 tests\test_orders.py:60: Failed
 =========================== short test summary info ===========================
 FAILED tests/test_orders.py::test_r5_invalid_order_raises_and_changes_nothing[BV-price-0]
-1 failed, 68 passed in 0.17s
+1 failed, 68 passed in 0.12s
 
 
 ### M14 bookstore/orders.py:14 'quantity > self.stock[sku]' -> 'quantity >= self.stock[sku]' | starter: survived
@@ -1552,7 +1552,7 @@ FAILED tests/test_orders.py::test_r5_invalid_order_raises_and_changes_nothing[BV
 ================================== FAILURES ===================================
 ______________ test_r5_valid_quantities_accepted[BV-exact-stock] ______________
 
-shop = <bookstore.orders.Bookstore object at 0x0000019C740FDA90>, qty = 5
+shop = <bookstore.orders.Bookstore object at 0x00000121A7E4A060>, qty = 5
 
     @pytest.mark.parametrize("qty", [
         pytest.param(1, id="BV-qty-1"),
@@ -1565,7 +1565,7 @@ shop = <bookstore.orders.Bookstore object at 0x0000019C740FDA90>, qty = 5
 tests\test_orders.py:37: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-self = <bookstore.orders.Bookstore object at 0x0000019C740FDA90>
+self = <bookstore.orders.Bookstore object at 0x00000121A7E4A060>
 order_id = 'O1', sku = 'A', quantity = 5, unit_price = 100, premium = False
 coupon = False, express = False
 
@@ -1582,7 +1582,7 @@ E           ValueError: insufficient stock
 bookstore\orders.py:15: ValueError
 ___________________ test_r6_successive_orders_consume_stock ___________________
 
-shop = <bookstore.orders.Bookstore object at 0x0000019C72867290>
+shop = <bookstore.orders.Bookstore object at 0x00000121A7EB8B00>
 
     def test_r6_successive_orders_consume_stock(shop):
         shop.place('O1', 'A', 3, 100)
@@ -1592,7 +1592,7 @@ shop = <bookstore.orders.Bookstore object at 0x0000019C72867290>
 tests\test_orders.py:101: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-self = <bookstore.orders.Bookstore object at 0x0000019C72867290>
+self = <bookstore.orders.Bookstore object at 0x00000121A7EB8B00>
 order_id = 'O2', sku = 'A', quantity = 2, unit_price = 100, premium = False
 coupon = False, express = False
 
@@ -1610,7 +1610,7 @@ bookstore\orders.py:15: ValueError
 =========================== short test summary info ===========================
 FAILED tests/test_orders.py::test_r5_valid_quantities_accepted[BV-exact-stock]
 FAILED tests/test_orders.py::test_r6_successive_orders_consume_stock - ValueE...
-2 failed, 67 passed in 0.17s
+2 failed, 67 passed in 0.12s
 
 
 ### M15 bookstore/orders.py:17 'self.stock[sku] -= quantity' -> 'self.stock[sku] += quantity' | starter: killed
@@ -1627,7 +1627,7 @@ E       assert 7 == 3
 tests\test_starter.py:12: AssertionError
 =========================== short test summary info ===========================
 FAILED tests/test_starter.py::test_order_reduces_stock - assert 7 == 3
-1 failed, 1 passed in 0.13s
+1 failed, 1 passed in 0.08s
 
 
 ### M15 bookstore/orders.py:17 'self.stock[sku] -= quantity' -> 'self.stock[sku] += quantity' | expanded: killed
@@ -1635,7 +1635,7 @@ FFF..........F.F.FF....F............................................F    [100%]
 ================================== FAILURES ===================================
 _________________ test_r5_valid_quantities_accepted[BV-qty-1] _________________
 
-shop = <bookstore.orders.Bookstore object at 0x0000021C6E29D7F0>, qty = 1
+shop = <bookstore.orders.Bookstore object at 0x0000018DDE3A8CB0>, qty = 1
 
     @pytest.mark.parametrize("qty", [
         pytest.param(1, id="BV-qty-1"),
@@ -1650,7 +1650,7 @@ E       assert 6 == (5 - 1)
 tests\test_orders.py:38: AssertionError
 _____________ test_r5_valid_quantities_accepted[BV-stock-minus-1] _____________
 
-shop = <bookstore.orders.Bookstore object at 0x0000021C6E275BD0>, qty = 4
+shop = <bookstore.orders.Bookstore object at 0x0000018DDE4AFB00>, qty = 4
 
     @pytest.mark.parametrize("qty", [
         pytest.param(1, id="BV-qty-1"),
@@ -1665,7 +1665,7 @@ E       assert 9 == (5 - 4)
 tests\test_orders.py:38: AssertionError
 ______________ test_r5_valid_quantities_accepted[BV-exact-stock] ______________
 
-shop = <bookstore.orders.Bookstore object at 0x0000021C6E2760D0>, qty = 5
+shop = <bookstore.orders.Bookstore object at 0x0000018DDE46AF90>, qty = 5
 
     @pytest.mark.parametrize("qty", [
         pytest.param(1, id="BV-qty-1"),
@@ -1680,7 +1680,7 @@ E       assert 10 == (5 - 5)
 tests\test_orders.py:38: AssertionError
 ___________ test_r6_successful_order_updates_stock_total_and_status ___________
 
-shop = <bookstore.orders.Bookstore object at 0x0000021C6EB125F0>
+shop = <bookstore.orders.Bookstore object at 0x0000018DDE468FB0>
 
     def test_r6_successful_order_updates_stock_total_and_status(shop):
         # subtotal 2 * 5000 = 10000, premium -> 15% discount, 500 shipping
@@ -1697,7 +1697,7 @@ E         Use -v to get more diff
 tests\test_orders.py:87: AssertionError
 ___________________ test_r6_successive_orders_consume_stock ___________________
 
-shop = <bookstore.orders.Bookstore object at 0x0000021C6C997710>
+shop = <bookstore.orders.Bookstore object at 0x0000018DDE4696A0>
 
     def test_r6_successive_orders_consume_stock(shop):
         shop.place('O1', 'A', 3, 100)
@@ -1708,7 +1708,7 @@ E       assert 10 == 0
 tests\test_orders.py:102: AssertionError
 ________________________ test_r7_st2_ship_placed_order ________________________
 
-shop = <bookstore.orders.Bookstore object at 0x0000021C6E2B1020>
+shop = <bookstore.orders.Bookstore object at 0x0000018DDE468AD0>
 
     def test_r7_st2_ship_placed_order(shop):
         shop.place('O1', 'A', 2, 100)
@@ -1720,7 +1720,7 @@ E       assert 7 == 3
 tests\test_orders.py:119: AssertionError
 _______________ test_r7_st3_cancel_placed_order_restores_stock ________________
 
-shop = <bookstore.orders.Bookstore object at 0x0000021C6E2B12E0>
+shop = <bookstore.orders.Bookstore object at 0x0000018DDE4698E0>
 
     def test_r7_st3_cancel_placed_order_restores_stock(shop):
         shop.place('O1', 'A', 2, 100)
@@ -1732,7 +1732,7 @@ E       assert 9 == 5
 tests\test_orders.py:126: AssertionError
 _____________________ test_r8_stock_restored_exactly_once _____________________
 
-shop = <bookstore.orders.Bookstore object at 0x0000021C6EB45650>
+shop = <bookstore.orders.Bookstore object at 0x0000018DDE3AB920>
 
     def test_r8_stock_restored_exactly_once(shop):
         shop.place('O1', 'A', 2, 100)
@@ -1762,12 +1762,12 @@ FAILED tests/test_orders.py::test_r7_st2_ship_placed_order - assert 7 == 3
 FAILED tests/test_orders.py::test_r7_st3_cancel_placed_order_restores_stock
 FAILED tests/test_orders.py::test_r8_stock_restored_exactly_once - assert 9 == 5
 FAILED tests/test_starter.py::test_order_reduces_stock - assert 7 == 3
-9 failed, 60 passed in 0.20s
+9 failed, 60 passed in 0.14s
 
 
 ### M16 bookstore/orders.py:24 ''PLACED'' -> ''SHIPPED'' | starter: survived
 ..                                                                       [100%]
-2 passed in 0.02s
+2 passed in 0.04s
 
 
 ### M16 bookstore/orders.py:24 ''PLACED'' -> ''SHIPPED'' | expanded: killed
@@ -1775,7 +1775,7 @@ FAILED tests/test_starter.py::test_order_reduces_stock - assert 7 == 3
 ================================== FAILURES ===================================
 ________________________ test_r7_st2_ship_placed_order ________________________
 
-shop = <bookstore.orders.Bookstore object at 0x000002260981CF70>
+shop = <bookstore.orders.Bookstore object at 0x0000028CB04FC7A0>
 
     def test_r7_st2_ship_placed_order(shop):
         shop.place('O1', 'A', 2, 100)
@@ -1784,7 +1784,7 @@ shop = <bookstore.orders.Bookstore object at 0x000002260981CF70>
 tests\test_orders.py:117: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-self = <bookstore.orders.Bookstore object at 0x000002260981CF70>
+self = <bookstore.orders.Bookstore object at 0x0000028CB04FC7A0>
 order_id = 'O1'
 
     def ship(self, order_id):
@@ -1796,7 +1796,7 @@ E           ValueError: invalid transition
 bookstore\orders.py:25: ValueError
 ________ test_r8_terminal_states_reject_transitions[ST4-shipped-ship] _________
 
-shop = <bookstore.orders.Bookstore object at 0x000002260B6AD590>, first = 'ship'
+shop = <bookstore.orders.Bookstore object at 0x0000028CB04FEA50>, first = 'ship'
 second = 'ship'
 
     @pytest.mark.parametrize("first, second", [
@@ -1812,7 +1812,7 @@ second = 'ship'
 tests\test_orders.py:138: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-self = <bookstore.orders.Bookstore object at 0x000002260B6AD590>
+self = <bookstore.orders.Bookstore object at 0x0000028CB04FEA50>
 order_id = 'O1'
 
     def ship(self, order_id):
@@ -1824,7 +1824,7 @@ E           ValueError: invalid transition
 bookstore\orders.py:25: ValueError
 _______ test_r8_terminal_states_reject_transitions[ST5-shipped-cancel] ________
 
-shop = <bookstore.orders.Bookstore object at 0x000002260B6AD6D0>, first = 'ship'
+shop = <bookstore.orders.Bookstore object at 0x0000028CB04FF2C0>, first = 'ship'
 second = 'cancel'
 
     @pytest.mark.parametrize("first, second", [
@@ -1840,7 +1840,7 @@ second = 'cancel'
 tests\test_orders.py:138: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-self = <bookstore.orders.Bookstore object at 0x000002260B6AD6D0>
+self = <bookstore.orders.Bookstore object at 0x0000028CB04FF2C0>
 order_id = 'O1'
 
     def ship(self, order_id):
@@ -1854,7 +1854,7 @@ bookstore\orders.py:25: ValueError
 FAILED tests/test_orders.py::test_r7_st2_ship_placed_order - ValueError: inva...
 FAILED tests/test_orders.py::test_r8_terminal_states_reject_transitions[ST4-shipped-ship]
 FAILED tests/test_orders.py::test_r8_terminal_states_reject_transitions[ST5-shipped-cancel]
-3 failed, 66 passed in 0.18s
+3 failed, 66 passed in 0.13s
 
 
 ### M17 bookstore/orders.py:30 '!=' -> '==' | starter: survived
@@ -1867,7 +1867,7 @@ FAILED tests/test_orders.py::test_r8_terminal_states_reject_transitions[ST5-ship
 ================================== FAILURES ===================================
 _________________ test_r5_cancelled_order_id_cannot_be_reused _________________
 
-shop = <bookstore.orders.Bookstore object at 0x0000025B053349F0>
+shop = <bookstore.orders.Bookstore object at 0x000001DC4CE6DE20>
 
     def test_r5_cancelled_order_id_cannot_be_reused(shop):
         shop.place('O1', 'A', 1, 100)
@@ -1876,7 +1876,7 @@ shop = <bookstore.orders.Bookstore object at 0x0000025B053349F0>
 tests\test_orders.py:75: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-self = <bookstore.orders.Bookstore object at 0x0000025B053349F0>
+self = <bookstore.orders.Bookstore object at 0x000001DC4CE6DE20>
 order_id = 'O1'
 
     def cancel(self, order_id):
@@ -1888,7 +1888,7 @@ E           ValueError: invalid transition
 bookstore\orders.py:31: ValueError
 _______________ test_r7_st3_cancel_placed_order_restores_stock ________________
 
-shop = <bookstore.orders.Bookstore object at 0x0000025B05261020>
+shop = <bookstore.orders.Bookstore object at 0x000001DC4CE6CD40>
 
     def test_r7_st3_cancel_placed_order_restores_stock(shop):
         shop.place('O1', 'A', 2, 100)
@@ -1897,7 +1897,7 @@ shop = <bookstore.orders.Bookstore object at 0x0000025B05261020>
 tests\test_orders.py:124: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-self = <bookstore.orders.Bookstore object at 0x0000025B05261020>
+self = <bookstore.orders.Bookstore object at 0x000001DC4CE6CD40>
 order_id = 'O1'
 
     def cancel(self, order_id):
@@ -1909,7 +1909,7 @@ E           ValueError: invalid transition
 bookstore\orders.py:31: ValueError
 _______ test_r8_terminal_states_reject_transitions[ST5-shipped-cancel] ________
 
-shop = <bookstore.orders.Bookstore object at 0x0000025B052BD6D0>, first = 'ship'
+shop = <bookstore.orders.Bookstore object at 0x000001DC4CE6C500>, first = 'ship'
 second = 'cancel'
 
     @pytest.mark.parametrize("first, second", [
@@ -1929,7 +1929,7 @@ E       Failed: DID NOT RAISE <class 'ValueError'>
 tests\test_orders.py:140: Failed
 _______ test_r8_terminal_states_reject_transitions[ST6-cancelled-ship] ________
 
-shop = <bookstore.orders.Bookstore object at 0x0000025B052829F0>
+shop = <bookstore.orders.Bookstore object at 0x000001DC4CE6CA40>
 first = 'cancel', second = 'ship'
 
     @pytest.mark.parametrize("first, second", [
@@ -1945,7 +1945,7 @@ first = 'cancel', second = 'ship'
 tests\test_orders.py:138: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-self = <bookstore.orders.Bookstore object at 0x0000025B052829F0>
+self = <bookstore.orders.Bookstore object at 0x000001DC4CE6CA40>
 order_id = 'O1'
 
     def cancel(self, order_id):
@@ -1957,7 +1957,7 @@ E           ValueError: invalid transition
 bookstore\orders.py:31: ValueError
 ______ test_r8_terminal_states_reject_transitions[ST7-cancelled-cancel] _______
 
-shop = <bookstore.orders.Bookstore object at 0x0000025B052718D0>
+shop = <bookstore.orders.Bookstore object at 0x000001DC4CE6EB70>
 first = 'cancel', second = 'cancel'
 
     @pytest.mark.parametrize("first, second", [
@@ -1973,7 +1973,7 @@ first = 'cancel', second = 'cancel'
 tests\test_orders.py:138: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-self = <bookstore.orders.Bookstore object at 0x0000025B052718D0>
+self = <bookstore.orders.Bookstore object at 0x000001DC4CE6EB70>
 order_id = 'O1'
 
     def cancel(self, order_id):
@@ -1985,7 +1985,7 @@ E           ValueError: invalid transition
 bookstore\orders.py:31: ValueError
 _____________________ test_r8_stock_restored_exactly_once _____________________
 
-shop = <bookstore.orders.Bookstore object at 0x0000025B05319A50>
+shop = <bookstore.orders.Bookstore object at 0x000001DC4CE6E240>
 
     def test_r8_stock_restored_exactly_once(shop):
         shop.place('O1', 'A', 2, 100)
@@ -1994,7 +1994,7 @@ shop = <bookstore.orders.Bookstore object at 0x0000025B05319A50>
 tests\test_orders.py:147: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-self = <bookstore.orders.Bookstore object at 0x0000025B05319A50>
+self = <bookstore.orders.Bookstore object at 0x000001DC4CE6E240>
 order_id = 'O1'
 
     def cancel(self, order_id):
@@ -2011,7 +2011,7 @@ FAILED tests/test_orders.py::test_r8_terminal_states_reject_transitions[ST5-ship
 FAILED tests/test_orders.py::test_r8_terminal_states_reject_transitions[ST6-cancelled-ship]
 FAILED tests/test_orders.py::test_r8_terminal_states_reject_transitions[ST7-cancelled-cancel]
 FAILED tests/test_orders.py::test_r8_stock_restored_exactly_once - ValueError...
-6 failed, 63 passed in 0.19s
+6 failed, 63 passed in 0.14s
 
 
 ### M18 bookstore/orders.py:32 '+= order['quantity']' -> '-= order['quantity']' | starter: survived
@@ -2024,7 +2024,7 @@ FAILED tests/test_orders.py::test_r8_stock_restored_exactly_once - ValueError...
 ================================== FAILURES ===================================
 _______________ test_r7_st3_cancel_placed_order_restores_stock ________________
 
-shop = <bookstore.orders.Bookstore object at 0x0000021A84FE0F70>
+shop = <bookstore.orders.Bookstore object at 0x0000021A12A88AA0>
 
     def test_r7_st3_cancel_placed_order_restores_stock(shop):
         shop.place('O1', 'A', 2, 100)
@@ -2036,7 +2036,7 @@ E       assert 1 == 5
 tests\test_orders.py:126: AssertionError
 _____________________ test_r8_stock_restored_exactly_once _____________________
 
-shop = <bookstore.orders.Bookstore object at 0x0000021A85875050>
+shop = <bookstore.orders.Bookstore object at 0x0000021A12A8B050>
 
     def test_r8_stock_restored_exactly_once(shop):
         shop.place('O1', 'A', 2, 100)
@@ -2050,5 +2050,5 @@ tests\test_orders.py:150: AssertionError
 =========================== short test summary info ===========================
 FAILED tests/test_orders.py::test_r7_st3_cancel_placed_order_restores_stock
 FAILED tests/test_orders.py::test_r8_stock_restored_exactly_once - assert 1 == 5
-2 failed, 67 passed in 0.17s
+2 failed, 67 passed in 0.13s
 
