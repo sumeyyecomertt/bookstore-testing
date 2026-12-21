@@ -78,9 +78,17 @@ def T(header, rows, widths=None, size=9.5):
             run = cells[i].paragraphs[0].add_run(str(v))
             run.font.size = Pt(size)
     if widths:
+        t.autofit = False  # fixed layout: Word keeps the given column widths
+        for i, w in enumerate(widths):
+            t.columns[i].width = Cm(w)
         for row in t.rows:
             for i, w in enumerate(widths):
                 row.cells[i].width = Cm(w)
+    for k, row in enumerate(t.rows):
+        trPr = row._tr.get_or_add_trPr()
+        trPr.append(OxmlElement("w:cantSplit"))  # a row is never split across pages
+        if k == 0:
+            trPr.append(OxmlElement("w:tblHeader"))  # header row repeats on every page
     doc.add_paragraph()
     return t
 
@@ -118,7 +126,9 @@ H("1. Setup and baseline")
 P("The starter archive was extracted, dependencies were installed with "
   "python -m pip install -r requirements.txt and the unmodified code was committed as the initial "
   "commit 2549dd5 (tag baseline-original), including the hidden .github directory. The baseline was "
-  "recorded before any change (evidence/baseline_tests.txt, evidence/baseline_coverage.txt/.xml).")
+  "recorded before any change (evidence/baseline_tests.txt, evidence/baseline_coverage.txt/.xml). "
+  "The two .txt files were written by PowerShell in UTF-16 and were later converted to UTF-8 for "
+  "readability; their content is unchanged.")
 T(["Measure", "Baseline (starter suite, original code)"], [
     ["Tests", "2 collected, 2 passed"],
     ["Statement coverage", "30 / 50 = 60.0 %"],
@@ -206,6 +216,8 @@ T(["ID", "Current state", "Event", "Expected next state / result", "Stock effect
     ["ST6", "CANCELLED", "ship", "ValueError, stays CANCELLED", "unchanged"],
     ["ST7", "CANCELLED", "cancel", "ValueError, stays CANCELLED", "unchanged (restored once)"],
     ["ST8", "unknown ID", "ship / cancel", "KeyError", "unchanged"],
+    ["ST9", "PLACED / SHIPPED / CANCELLED", "place (same order ID)", "ValueError, existing order unchanged",
+     "unchanged"],
 ], widths=[1.4, 2.8, 2.6, 5.5, 4.2])
 
 # ------------------------------------------------------------------ 4
@@ -225,7 +237,7 @@ T(["Req.", "Test function(s)", "Design items", "Cases"], [
            "test_r4_premium_and_coupon_do_not_stack", "rounding, original-subtotal rule", "9"],
     ["R5", "test_r5_valid_quantities_accepted, test_r5_minimum_unit_price_accepted, "
            "test_r5_invalid_order_raises_and_changes_nothing, test_r5_duplicate_order_id_rejected_without_change, "
-           "test_r5_cancelled_order_id_cannot_be_reused", "EP-Q1…Q3, price, SKU, ID", "13"],
+           "test_r5_cancelled_order_id_cannot_be_reused", "EP-Q1…Q3, price, SKU, ID, ST9", "13"],
     ["R6", "test_r6_successful_order_updates_stock_total_and_status, test_r6_total_uses_all_flags, "
            "test_r6_successive_orders_consume_stock, test_r6_new_store_does_not_alias_input_dict", "ST1", "4"],
     ["R7", "test_r7_st2_ship_placed_order, test_r7_st3_cancel_placed_order_restores_stock", "ST2, ST3", "2"],
@@ -240,7 +252,7 @@ P("The expanded suite was first run against the unmodified implementation (commi
   "8 failed, 61 passed (evidence/phaseB/01_expanded_tests_on_original.txt). The 8 failures were traced "
   "to three distinct defects. Each was corrected in its own commit; the original remains available as "
   "tag baseline-original.")
-T(["ID", "Requirement", "Reproducing test", "Expected", "Actual (original)", "Correction / commit"], [
+T(["ID", "Req.", "Reproducing test", "Expected", "Actual (original)", "Correction / commit"], [
     ["D1", "R2", "test_r2_discount_decision_table[DT-D1, DT-D2], "
                  "…threshold_boundaries[BV-10000], test_r4_order_total[premium-15pct-at-10000], "
                  "test_r6_successful_order_…",
@@ -280,15 +292,44 @@ P("The starter suite missed every error path (lines 3, 15: negative subtotal; 11
   "The targeted tests of section 4 cover all 50 statements and all 26 branch outcomes, so no gap remains. "
   "The 'Cover' column is the combined ratio (covered statements + covered branches) / (statements + branches), "
   "e.g. 41/76 = 54 %, which is neither the statement nor the branch percentage.")
+P("Missed branch outcomes of the starter suite (26 − 11 = 15), taken from the missing-branches attribute "
+  "of evidence/baseline_coverage.xml, and the tests that now cover them:")
+T(["Branch outcome", "Condition / outcome", "Covered by (expanded suite)"], [
+    ["orders.py 10→11", "place: duplicate order ID → ValueError",
+     "test_r5_duplicate_order_id_rejected_without_change, test_r5_cancelled_order_id_cannot_be_reused"],
+    ["orders.py 12→13", "place: unknown SKU / quantity ≤ 0 / price ≤ 0 → ValueError",
+     "test_r5_invalid_order_raises_and_changes_nothing [EP-unknown-sku, BV-qty-0, BV-price-0, …]"],
+    ["orders.py 14→15", "place: quantity > stock → ValueError",
+     "test_r5_invalid_order_raises_and_changes_nothing [BV-stock-plus-1, EP-zero-stock-item]"],
+    ["orders.py 24→25", "ship: status ≠ PLACED → ValueError", "test_r8_terminal_states_reject_transitions [ST4, ST6]"],
+    ["orders.py 24→26", "ship: PLACED → SHIPPED", "test_r7_st2_ship_placed_order"],
+    ["orders.py 30→31", "cancel: status ≠ PLACED → ValueError",
+     "test_r8_terminal_states_reject_transitions [ST5, ST7], test_r8_stock_restored_exactly_once"],
+    ["orders.py 30→32", "cancel: PLACED → CANCELLED, stock restored", "test_r7_st3_cancel_placed_order_restores_stock"],
+    ["pricing.py 2→3", "discount_rate: subtotal < 0 → ValueError",
+     "test_r1_negative_subtotal_raises [discount_rate, order_total]"],
+    ["pricing.py 4→5", "premium and subtotal ≥ 10 000 → 15 %",
+     "test_r2_discount_decision_table [DT-D1, DT-D2], …threshold_boundaries [BV-10000]"],
+    ["pricing.py 6→7", "premium below 10 000 → 10 %",
+     "test_r2_discount_decision_table [DT-D5, DT-D6], …threshold_boundaries [BV-9999]"],
+    ["pricing.py 8→9", "non-premium with coupon → 5 %", "test_r2_discount_decision_table [DT-D3, DT-D7]"],
+    ["pricing.py 14→15", "shipping_fee: subtotal < 0 → ValueError", "test_r1_negative_subtotal_raises [shipping_fee]"],
+    ["pricing.py 16→17", "subtotal ≥ 15 000 → free shipping",
+     "test_r3_shipping_decision_table [DT-S1…S4], …threshold_boundaries [BV-15000]"],
+    ["pricing.py 18→19", "premium below 15 000 → 500", "test_r3_shipping_decision_table [DT-S5, DT-S6]"],
+    ["pricing.py 20→21", "non-premium express below 15 000 → 1 500",
+     "test_r3_shipping_decision_table [DT-S7], …threshold_boundaries [BV-14999]"],
+], widths=[2.8, 5.7, 8], size=8.5)
 P("Important observation: the expanded suite already had 100 % statement and branch coverage on the "
   "original, defective code. Coverage alone would therefore not have revealed D1–D3; they were found "
   "because the tests use boundary values and exact oracles from the requirements.")
 
 # ------------------------------------------------------------------ 7
 H("7. Controlled mutation experiment")
-P("Baseline: corrected implementation (e3d5f46), on which both suites pass. 18 single-change mutants "
-  "(relational, arithmetic, Boolean and constant replacement) were applied one at a time by "
-  "mutation/run_mutation.py, which runs the starter suite and the expanded suite against each mutant and "
+P("Baseline: corrected implementation (e3d5f46), on which both suites pass. 18 mutants were applied one "
+  "at a time by mutation/run_mutation.py: 17 single-change mutants (relational, arithmetic, Boolean and "
+  "constant replacement) and M07, a deliberately constructed two-token mutant used to study an equivalent "
+  "mutant (section 7.1). The script runs the starter suite and the expanded suite against each mutant and "
   "restores the original file afterwards. No mutant was committed. Full pytest output: "
   "mutation/results/raw_log.txt; table: mutation/results/mutation_table.md.")
 rows = []
@@ -303,24 +344,29 @@ for line in md:
     starter = c[5]
     rows.append([c[0], c[1].replace("bookstore/", ""), c[2], c[3].strip("`") + " → " + c[4].strip("`"),
                  starter, c[6], killers])
-rows = [r if r[0] != "M07" else r[:5] + ["equivalent"] + [r[6]] for r in rows]
+rows = [r if r[0] != "M07" else r[:4] + ["equivalent", "equivalent"] + [r[6]] for r in rows]
 T(["ID", "File:line", "Operator", "Change", "Starter", "Expanded", "Killed by (expanded)"],
-  rows, widths=[1.1, 2.4, 2, 4.3, 2.1, 1.7, 5], size=7.5)
+  rows, widths=[1.2, 2.3, 1.9, 3.3, 1.8, 1.8, 4.8], size=7.5)
 H("7.1 Equivalent mutant", 2)
 P("M07 (shipping_fee: subtotal >= 15000 → subtotal > 14999) is equivalent: the brief restricts subtotals "
   "to integers, and for every integer x, x ≥ 15000 ⇔ x > 14999. No test within the required input "
   "domain can distinguish it, so it is excluded from the score. It was not assumed equivalent because it "
-  "survived; the equivalence was argued from the input domain. Invalid mutants: 0. Timeouts: 0.")
+  "survived; the equivalence was argued from the input domain. M07 is the only mutant that changes two "
+  "tokens (operator and constant); it is therefore not counted among the 17 single-change mutants and is "
+  "classified as equivalent for both suites. Invalid mutants: 0. Timeouts: 0.")
 H("7.2 Mutation scores", 2)
 T(["Suite", "Killed", "Survived (non-equiv.)", "Equivalent", "Invalid / timeout", "Mutation score"], [
     ["Starter (2 tests)", "1 (M15)", "16", "1", "0 / 0", "1 / 17 = 5.9 %"],
     ["Expanded (69 tests)", "17", "0", "1", "0 / 0", "17 / 17 = 100 %"],
 ], widths=[3.5, 2, 3.2, 2, 2.6, 3.2])
-P("Iteration: the 16 non-equivalent mutants that survived the starter suite were analysed; each one "
-  "corresponds to a design item the starter suite does not exercise (boundaries 0/10 000/15 000, "
-  "quantity/price 0, floor rounding, premium/coupon/express branches, ship/cancel transitions). The "
-  "additional tests of section 4 target exactly these items, and on the repeated run every non-equivalent "
-  "mutant was killed. The 'killed by' column shows which tests are responsible.")
+P("Iteration: round 1 ran the 18 mutants against the starter suite; 16 non-equivalent mutants survived "
+  "(all except M15). Each survivor was traced to a design item that the starter suite does not exercise "
+  "(boundaries 0/10 000/15 000, quantity/price 0, floor rounding, premium/coupon/express branches, "
+  "ship/cancel transitions). Round 2 ran the same mutants against the expanded suite of sections 3–4, "
+  "which contains tests for these items: every non-equivalent mutant was killed. The expanded suite was "
+  "designed in Phase A, before the mutation experiment, so the experiment confirmed its strength rather "
+  "than prompting new tests; because no non-equivalent mutant survived round 2, no further tests were "
+  "required. The 'killed by' column shows which tests are responsible.")
 H("7.3 Coverage versus mutation score", 2)
 P("Coverage tells whether code was executed; the mutation score tells whether the tests would notice if it "
   "were wrong. Examples from this project: M02 (>= → >) and M12/M13 (<= 0 → < 0) are on lines that a "
@@ -328,6 +374,11 @@ P("Coverage tells whether code was executed; the mutation score tells whether th
   "(// → /) is executed by every order-total test but only killed by cases whose discount is not a whole "
   "number of cents. Conversely, the expanded suite reached 100 % coverage even on the defective original "
   "code. High coverage is therefore necessary but not sufficient for fault detection.")
+H("7.4 Revisions to the experiment", 2)
+P("Single-change mutants: M16 and M17 previously replaced a whole condition "
+  "(order['status'] != 'PLACED' → order['status'] == 'CANCELLED'), i.e. two tokens at once. They were "
+  "replaced by single-change mutants: M16 changes the constant 'PLACED' → 'SHIPPED' in ship() and M17 "
+  "changes the operator != → == in cancel(). The table and scores above come from the regenerated run.")
 
 # ------------------------------------------------------------------ 8
 H("8. Phase C — Continuous integration")
@@ -355,9 +406,11 @@ T(["Run", "Commit", "Content", "Expected", "Observed"], [
      "FAIL — 2 failed (BV-exact-stock, successive_orders)"],
     ["#7", "ec4130e", "Revert of the temporary fault", "pass", "PASS — 69 passed"],
     ["#8", "970f876", "README, evidence and report", "pass", "PASS"],
-], widths=[1, 1.8, 6.4, 1.4, 5.9], size=8.5)
+], widths=[1, 1.8, 6.0, 1.8, 5.9], size=8.5)
 P("All runs: " + REPO + "/actions. The three required runs are #4 (successful), #6 (temporary fault) "
-  "and #7 (restored); their screenshots follow (files in evidence/ci/). "
+  "and #7 (restored); their screenshots follow (files in evidence/ci/). Commits pushed after run #8 "
+  "(report finalisation, mutation-script fix and regenerated evidence) also trigger the workflow; their "
+  "runs are listed on the Actions page. "
   "The fault-injection run shows CI acting "
   "as a regression gate: the defect was re-introduced in a single-character change and the boundary tests "
   "immediately turned the pipeline red; the revert restored a green build.")
@@ -408,9 +461,10 @@ B("High coverage did not guarantee fault detection: the expanded suite reached 1
   "non-equivalent mutants. Precise oracles at boundaries made the difference.")
 B("CI supported regression testing by running the full suite on every push in a clean environment; "
   "a re-introduced boundary defect was caught automatically.")
-B("Limitations: only 18 hand-selected mutants (no mutation tool); inputs outside the specified types "
-  "(floats, None, strings) are out of scope and untested; one equivalent mutant was judged manually; "
-  "the flaky demo simulates ordering rather than using a real parallel runner.")
+B("Limitations: only 18 hand-selected mutants (no mutation tool), one of which (M07) is a deliberately "
+  "constructed two-token equivalent mutant judged manually; inputs outside the specified types "
+  "(floats, None, strings) are out of scope and untested; the flaky demo simulates ordering rather than "
+  "using a real parallel runner.")
 
 # ------------------------------------------------------------------ 11
 H("11. Reproducing the results")
