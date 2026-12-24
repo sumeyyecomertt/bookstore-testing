@@ -79,6 +79,16 @@ def test_r5_cancelled_order_id_cannot_be_reused(shop):
     assert snapshot(shop) == before
 
 
+def test_r5_st9_shipped_order_id_cannot_be_reused(shop):
+    # ST9: an ID stays used after shipping, even for an otherwise valid order
+    shop.place('O1', 'A', 1, 100)
+    shop.ship('O1')
+    before = snapshot(shop)
+    with pytest.raises(ValueError):
+        shop.place('O1', 'B', 1, 100)
+    assert snapshot(shop) == before
+
+
 # ---------------------------------------------------------------- R6
 def test_r6_successful_order_updates_stock_total_and_status(shop):
     # subtotal 2 * 5000 = 10000, premium -> 15% discount, 500 shipping
