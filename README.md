@@ -13,7 +13,7 @@ The supplied tests are only a starting point. Preserve the original implementati
     python -m pytest -v
     python -m pytest --cov=bookstore --cov-branch --cov-report=term-missing --cov-report=xml
 
-`pytest.ini` limits the default run to `tests/` (69 tests: the unchanged starter tests plus
+`pytest.ini` limits the default run to `tests/` (70 tests: the unchanged starter tests plus
 `test_pricing.py` and `test_orders.py`).
 
 Additional experiments:
