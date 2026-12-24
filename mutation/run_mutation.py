@@ -11,14 +11,21 @@ For every mutant the script
 and writes a Markdown table plus the raw pytest output to mutation/results/.
 The baseline (no mutant) is run first and must pass for both suites.
 """
+import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "mutation" / "results"
 TIMEOUT = 60
+
+# Python decides whether cached bytecode is current from the source file's size
+# and its modification time in whole seconds. Two mutants of equal length written
+# within the same second would therefore run stale code, so caching is disabled.
+ENV = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
 
 SUITES = {
     "starter": ["tests/test_starter.py"],
@@ -53,7 +60,7 @@ def run_suite(paths):
            "-rf", "--no-header", *paths]
     try:
         proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True,
-                              timeout=TIMEOUT)
+                              timeout=TIMEOUT, env=ENV)
     except subprocess.TimeoutExpired:
         return "timeout", [], "TIMEOUT"
     out = proc.stdout + proc.stderr
@@ -69,8 +76,14 @@ def short(test_id):
     return test_id.split("::", 1)[-1]
 
 
+def clear_bytecode():
+    for name in ("bookstore", "tests"):
+        shutil.rmtree(ROOT / name / "__pycache__", ignore_errors=True)
+
+
 def main():
     RESULTS.mkdir(parents=True, exist_ok=True)
+    clear_bytecode()
     log = []
 
     for name, paths in SUITES.items():
