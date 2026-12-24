@@ -13,12 +13,12 @@ The supplied tests are only a starting point. Preserve the original implementati
     python -m pytest -v
     python -m pytest --cov=bookstore --cov-branch --cov-report=term-missing --cov-report=xml
 
-`pytest.ini` limits the default run to `tests/` (70 tests: the unchanged starter tests plus
-`test_pricing.py` and `test_orders.py`).
+`pytest.ini` limits the default run to `tests/` (72 tests: the unchanged starter tests plus
+`test_pricing.py`, `test_orders.py` and `test_mutation_followup.py`).
 
 Additional experiments:
 
-    python mutation/run_mutation.py                      # 18 mutants, starter vs expanded suite
+    python mutation/run_mutation.py                      # 22 mutants, starter vs expanded vs final suite
     python flaky_demo/run_repeats.py flaky_demo/before   # order-dependent test, 10 seeded runs
     python flaky_demo/run_repeats.py flaky_demo/after    # repaired with a fixture, 10 runs
 

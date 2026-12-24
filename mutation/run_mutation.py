@@ -6,10 +6,11 @@ Usage (from the project root, on the corrected implementation):
 For every mutant the script
   1. checks that the original expression occurs exactly once on the given line,
   2. writes the mutated file,
-  3. runs the STARTER suite and the EXPANDED suite with pytest,
+  3. runs three suites with pytest: STARTER, EXPANDED (before the follow-up
+     tests) and FINAL (expanded + tests/test_mutation_followup.py),
   4. restores the original file (always, even on error),
 and writes a Markdown table plus the raw pytest output to mutation/results/.
-The baseline (no mutant) is run first and must pass for both suites.
+The baseline (no mutant) is run first and must pass for all suites.
 """
 import os
 import pathlib
@@ -29,7 +30,8 @@ ENV = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
 
 SUITES = {
     "starter": ["tests/test_starter.py"],
-    "expanded": ["tests"],
+    "expanded": ["tests", "--ignore=tests/test_mutation_followup.py"],
+    "final": ["tests"],
 }
 
 # (id, file, line, original, mutated, operator)
@@ -52,6 +54,10 @@ MUTANTS = [
     ("M16", "bookstore/orders.py", 24, "'PLACED'", "'SHIPPED'", "constant"),
     ("M17", "bookstore/orders.py", 30, "!=", "==", "relational"),
     ("M18", "bookstore/orders.py", 32, "+= order['quantity']", "-= order['quantity']", "arithmetic"),
+    ("M19", "bookstore/orders.py", 9, "coupon=False", "coupon=True", "constant"),
+    ("M20", "bookstore/orders.py", 9, "express=False", "express=True", "constant"),
+    ("M21", "bookstore/orders.py", 12, "quantity <= 0", "quantity == 0", "relational"),
+    ("M22", "bookstore/orders.py", 12, "unit_price <= 0", "unit_price == 0", "relational"),
 ]
 
 
@@ -117,10 +123,10 @@ def main():
 
     (RESULTS / "raw_log.txt").write_text("\n".join(log), encoding="utf-8")
 
-    md = ["| ID | File:line | Operator | Original | Mutated | Starter suite | Expanded suite | Killing tests (expanded) |",
-          "|---|---|---|---|---|---|---|---|"]
+    md = ["| ID | File:line | Operator | Original | Mutated | Starter suite | Expanded suite | Final suite | Killing tests |",
+          "|---|---|---|---|---|---|---|---|---|"]
     for mid, rel, line, old, new, op, res in rows:
-        kills = res["expanded"][1]
+        kills = res["expanded"][1] or res["final"][1]
         kill_txt = "<br>".join(short(t) for t in kills[:4])
         if len(kills) > 4:
             kill_txt += f"<br>(+{len(kills) - 4} more)"
@@ -128,7 +134,7 @@ def main():
         if res["starter"][1]:
             starter += " (" + ", ".join(short(t) for t in res["starter"][1]) + ")"
         md.append(f"| {mid} | {rel}:{line} | {op} | `{old}` | `{new}` | {starter} | "
-                  f"{res['expanded'][0]} | {kill_txt or '-'} |")
+                  f"{res['expanded'][0]} | {res['final'][0]} | {kill_txt or '-'} |")
     (RESULTS / "mutation_table.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print("\n".join(md))
     return 0
